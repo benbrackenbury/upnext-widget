@@ -18,6 +18,9 @@ struct AgendaCandidate: Equatable {
     var location: String?
     var colorHex: UInt32
     var hasCoordinates: Bool
+    var latitude: Double? = nil
+    var longitude: Double? = nil
+    var listName: String? = nil
 }
 
 enum AgendaDay: Equatable {

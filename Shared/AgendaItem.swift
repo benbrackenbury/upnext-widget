@@ -13,6 +13,21 @@ struct AgendaItem: Identifiable, Hashable {
     var day: AgendaDay
     var isInProgress: Bool
     var isAllDay: Bool = false
+    var latitude: Double? = nil
+    var longitude: Double? = nil
+    var listName: String? = nil
+
+    var coordinate: (lat: Double, lon: Double)? {
+        guard let latitude, let longitude else { return nil }
+        return (latitude, longitude)
+    }
+
+    var leadingTime: String {
+        if isInProgress { return "Now" }
+        if day == .tomorrow { return "Tomorrow" }
+        if day == .overdue { return "Overdue" }
+        return timeLabel
+    }
 
     var color: Color {
         Color(hex: colorHex)

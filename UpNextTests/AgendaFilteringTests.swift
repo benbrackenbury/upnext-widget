@@ -99,6 +99,28 @@ final class AgendaFilteringTests: XCTestCase {
         XCTAssertEqual(AgendaFiltering.selectUpcoming([open, done], now: now, calendar: calendar).map(\.title), ["Notes"])
     }
 
+    func testMixesRemindersWithCalendarEvents() {
+        let event = event(title: "Standup", startHour: 10, durationHours: 1)
+        let reminder = AgendaCandidate(
+            id: "r",
+            kind: .reminder,
+            title: "Notes",
+            start: calendar.date(from: DateComponents(year: 2019, month: 10, day: 20, hour: 11))!,
+            end: nil,
+            isAllDay: false,
+            isCanceled: false,
+            isCompleted: false,
+            location: nil,
+            colorHex: 1,
+            hasCoordinates: false,
+            listName: "Reminders"
+        )
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([event, reminder], now: now, calendar: calendar).map(\.title),
+            ["Standup", "Notes"]
+        )
+    }
+
     func testSortsByStartTime() {
         let later = event(title: "Later", startHour: 14, durationHours: 1)
         let sooner = event(title: "Sooner", startHour: 11, durationHours: 1)

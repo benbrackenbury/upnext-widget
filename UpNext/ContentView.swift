@@ -15,16 +15,19 @@ struct ContentView: View {
                     }
                 } else {
                     ScrollView {
-                        AgendaView(snapshot: model.snapshot, family: .app, showsHeader: false)
+                        AgendaView(snapshot: model.snapshot, family: .app, showsHeader: true)
+                            .padding(16)
+                            .background(Color(uiColor: .systemBackground))
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             .padding(.horizontal, 16)
-                            .padding(.top, 8)
+                            .padding(.top, 12)
                     }
                     .refreshable { await model.refresh() }
                 }
             }
             .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Up Next")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
                 if !model.needsPermission {
                     Text("Add the Up Next widget from the Home Screen.")

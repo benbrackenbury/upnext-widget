@@ -50,7 +50,10 @@ enum AgendaService {
                 travelMinutes: item.id == travel?.id ? travel?.minutes : nil,
                 day: AgendaFiltering.day(for: item.start, now: now, calendar: calendar),
                 isInProgress: item.kind == .event && item.start <= now && (item.end ?? item.start) > now,
-                isAllDay: item.isAllDay
+                isAllDay: item.isAllDay,
+                latitude: item.latitude,
+                longitude: item.longitude,
+                listName: item.listName
             )
         }
 
@@ -159,7 +162,10 @@ enum AgendaService {
             isCompleted: false,
             location: event.structuredLocation?.title ?? event.location,
             colorHex: hex(from: event.calendar.cgColor),
-            hasCoordinates: event.structuredLocation?.geoLocation != nil
+            hasCoordinates: event.structuredLocation?.geoLocation != nil,
+            latitude: event.structuredLocation?.geoLocation?.coordinate.latitude,
+            longitude: event.structuredLocation?.geoLocation?.coordinate.longitude,
+            listName: event.calendar.title
         )
     }
 
@@ -178,7 +184,8 @@ enum AgendaService {
             isCompleted: reminder.isCompleted,
             location: reminder.location,
             colorHex: hex(from: reminder.calendar.cgColor),
-            hasCoordinates: false
+            hasCoordinates: false,
+            listName: reminder.calendar.title
         )
     }
 

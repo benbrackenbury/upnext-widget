@@ -53,7 +53,7 @@ struct UpNextWidgetView: View {
         AgendaView(
             snapshot: entry.snapshot,
             family: layout,
-            showsHeader: family != .systemSmall
+            showsHeader: true
         )
         .padding(12)
         .containerBackground(for: .widget) {
@@ -88,7 +88,9 @@ extension AgendaSnapshot {
                 colorHex: 0x007AFF,
                 travelMinutes: 12,
                 day: .today,
-                isInProgress: false
+                isInProgress: false,
+                latitude: 37.3349,
+                longitude: -122.0090
             ),
             AgendaItem(
                 id: "2",
@@ -100,7 +102,8 @@ extension AgendaSnapshot {
                 colorHex: 0xFF9500,
                 travelMinutes: nil,
                 day: .today,
-                isInProgress: false
+                isInProgress: false,
+                listName: "Reminders"
             ),
             AgendaItem(
                 id: "3",
