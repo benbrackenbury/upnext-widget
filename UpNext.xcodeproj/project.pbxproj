@@ -1,0 +1,635 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3069FDA357C46BE4ECF12F08 /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CEEA345B01CBCBD4FFF0AF7 /* AgendaView.swift */; };
+		3EFD71912012CA794BB2F1C8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1925D2B0EAA742B54B93949B /* ContentView.swift */; };
+		433C85D4985A554B2BCE1EC2 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 472EED32862BED2BD777FC1C /* MapKit.framework */; };
+		44641EC6C8A298077311BF9D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 68F5110A78FEE8FF3F112BBA /* SwiftUI.framework */; };
+		4A79C3D944023ACEDA9D81B5 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F6EA1983E9825DCA6D6D928 /* WidgetKit.framework */; };
+		54F9CF2F4CCF53D6E7B0C1AE /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1F6EA1983E9825DCA6D6D928 /* WidgetKit.framework */; };
+		57B832AE4213D85CC864EB52 /* EventKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0025BD9ADF1CBB4427C80C4F /* EventKit.framework */; };
+		66E2E8219C7B527FC9E34FA5 /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CEEA345B01CBCBD4FFF0AF7 /* AgendaView.swift */; };
+		72C0BDB5E2CD630390C6FD7E /* UpNextApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF4622FF8AA10912132C9877 /* UpNextApp.swift */; };
+		79FF2981250726E06B8D8AA2 /* AgendaFiltering.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A9EEEDB4A9D2378C46273A /* AgendaFiltering.swift */; };
+		8110E42DC58B745495FD9C42 /* UpNextWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 83A2B378737A0FB03088FEF0 /* UpNextWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		96067DC1EFFE7DF5FD799F05 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B91877DD8751552B3A05B2F /* Assets.xcassets */; };
+		98A6BE0DBFAD7EC7AF4A3212 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 472EED32862BED2BD777FC1C /* MapKit.framework */; };
+		9A855E26E12681E5CA9FDB07 /* EventKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0025BD9ADF1CBB4427C80C4F /* EventKit.framework */; };
+		9D8133D2630075D000268081 /* AgendaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA689C05F23E9E902C50CB9C /* AgendaService.swift */; };
+		9E7263A6BE7EC9F9E715987F /* AgendaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA689C05F23E9E902C50CB9C /* AgendaService.swift */; };
+		C24E69C8B28CB7E27EEF663D /* AgendaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A86ADE732B296DB419AA9362 /* AgendaItem.swift */; };
+		D9FA2743386C7BD55C099F86 /* AgendaFiltering.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A9EEEDB4A9D2378C46273A /* AgendaFiltering.swift */; };
+		EB2AF99686BF72EFA32405FE /* AgendaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A86ADE732B296DB419AA9362 /* AgendaItem.swift */; };
+		F1D1DEFD4D7EDB29BA32FB34 /* UpNextWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19B491C3C9ED759C49B6A9A /* UpNextWidget.swift */; };
+		FE81F4AC4B6BD14CE0636E47 /* AgendaFilteringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F0C4FCFEF949779F40B0AC /* AgendaFilteringTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D7D145E2C477831C3839B7FB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE5EDB827C540082068BDA99 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8880D39A5BCA338ADA053BDE;
+			remoteInfo = UpNextWidget;
+		};
+		F12AD1984FF2E054D03106B5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE5EDB827C540082068BDA99 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0E2C9D7A3B38CC0803C3E50D;
+			remoteInfo = UpNext;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3CE4E86DFACC2F03B4DED02C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				8110E42DC58B745495FD9C42 /* UpNextWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0025BD9ADF1CBB4427C80C4F /* EventKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = EventKit.framework; path = System/Library/Frameworks/EventKit.framework; sourceTree = SDKROOT; };
+		1925D2B0EAA742B54B93949B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1F6EA1983E9825DCA6D6D928 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		2B91877DD8751552B3A05B2F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2CEEA345B01CBCBD4FFF0AF7 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
+		472EED32862BED2BD777FC1C /* MapKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MapKit.framework; path = System/Library/Frameworks/MapKit.framework; sourceTree = SDKROOT; };
+		672FB5D2AF3642B434518EBA /* UpNextTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = UpNextTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		68F5110A78FEE8FF3F112BBA /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		6A5951999AA3CBDC05AD0BE4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		75F0C4FCFEF949779F40B0AC /* AgendaFilteringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaFilteringTests.swift; sourceTree = "<group>"; };
+		83A2B378737A0FB03088FEF0 /* UpNextWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = UpNextWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A86ADE732B296DB419AA9362 /* AgendaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaItem.swift; sourceTree = "<group>"; };
+		BF4622FF8AA10912132C9877 /* UpNextApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpNextApp.swift; sourceTree = "<group>"; };
+		C7D8EECCA285D1561DDFF1DD /* UpNext.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = UpNext.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E19B491C3C9ED759C49B6A9A /* UpNextWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpNextWidget.swift; sourceTree = "<group>"; };
+		EA689C05F23E9E902C50CB9C /* AgendaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaService.swift; sourceTree = "<group>"; };
+		F4A9EEEDB4A9D2378C46273A /* AgendaFiltering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaFiltering.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		25EF667D3A0A96F0842AA4A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54F9CF2F4CCF53D6E7B0C1AE /* WidgetKit.framework in Frameworks */,
+				9A855E26E12681E5CA9FDB07 /* EventKit.framework in Frameworks */,
+				433C85D4985A554B2BCE1EC2 /* MapKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2B55DC4150AA33FE1A297A98 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A79C3D944023ACEDA9D81B5 /* WidgetKit.framework in Frameworks */,
+				44641EC6C8A298077311BF9D /* SwiftUI.framework in Frameworks */,
+				57B832AE4213D85CC864EB52 /* EventKit.framework in Frameworks */,
+				98A6BE0DBFAD7EC7AF4A3212 /* MapKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		046683BC126B730A854DB9C5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C7D8EECCA285D1561DDFF1DD /* UpNext.app */,
+				672FB5D2AF3642B434518EBA /* UpNextTests.xctest */,
+				83A2B378737A0FB03088FEF0 /* UpNextWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1EF24A78CB22B6E3F8CDA04E /* UpNextWidget */ = {
+			isa = PBXGroup;
+			children = (
+				6A5951999AA3CBDC05AD0BE4 /* Info.plist */,
+				E19B491C3C9ED759C49B6A9A /* UpNextWidget.swift */,
+			);
+			path = UpNextWidget;
+			sourceTree = "<group>";
+		};
+		4184886028EEB2175FCD6ACC /* UpNext */ = {
+			isa = PBXGroup;
+			children = (
+				2B91877DD8751552B3A05B2F /* Assets.xcassets */,
+				1925D2B0EAA742B54B93949B /* ContentView.swift */,
+				BF4622FF8AA10912132C9877 /* UpNextApp.swift */,
+			);
+			path = UpNext;
+			sourceTree = "<group>";
+		};
+		6F8B14BEEC9224227E128327 /* UpNextTests */ = {
+			isa = PBXGroup;
+			children = (
+				75F0C4FCFEF949779F40B0AC /* AgendaFilteringTests.swift */,
+			);
+			path = UpNextTests;
+			sourceTree = "<group>";
+		};
+		9D50A8829B090E162D3054B8 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				0025BD9ADF1CBB4427C80C4F /* EventKit.framework */,
+				472EED32862BED2BD777FC1C /* MapKit.framework */,
+				68F5110A78FEE8FF3F112BBA /* SwiftUI.framework */,
+				1F6EA1983E9825DCA6D6D928 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F561576A470E0041A41BBE6D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F4A9EEEDB4A9D2378C46273A /* AgendaFiltering.swift */,
+				A86ADE732B296DB419AA9362 /* AgendaItem.swift */,
+				EA689C05F23E9E902C50CB9C /* AgendaService.swift */,
+				2CEEA345B01CBCBD4FFF0AF7 /* AgendaView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		FA9A6589A9D3ABA9CA643EB9 = {
+			isa = PBXGroup;
+			children = (
+				F561576A470E0041A41BBE6D /* Shared */,
+				4184886028EEB2175FCD6ACC /* UpNext */,
+				6F8B14BEEC9224227E128327 /* UpNextTests */,
+				1EF24A78CB22B6E3F8CDA04E /* UpNextWidget */,
+				9D50A8829B090E162D3054B8 /* Frameworks */,
+				046683BC126B730A854DB9C5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E2C9D7A3B38CC0803C3E50D /* UpNext */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10813713E2E716E587ED95F6 /* Build configuration list for PBXNativeTarget "UpNext" */;
+			buildPhases = (
+				C5DD2E54C7E5C038DED521DA /* Sources */,
+				BA63D6D9364279556596412C /* Resources */,
+				25EF667D3A0A96F0842AA4A5 /* Frameworks */,
+				3CE4E86DFACC2F03B4DED02C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BDCA7C8B5FC7B4BA6BDDE49E /* PBXTargetDependency */,
+			);
+			name = UpNext;
+			packageProductDependencies = (
+			);
+			productName = UpNext;
+			productReference = C7D8EECCA285D1561DDFF1DD /* UpNext.app */;
+			productType = "com.apple.product-type.application";
+		};
+		36CE21AF7035480676BCFD9D /* UpNextTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70E9813DADB1460E83EB4902 /* Build configuration list for PBXNativeTarget "UpNextTests" */;
+			buildPhases = (
+				316076E0F7775EC80E2E36D7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A42DA3ABBBEFC0CDFD296BF2 /* PBXTargetDependency */,
+			);
+			name = UpNextTests;
+			packageProductDependencies = (
+			);
+			productName = UpNextTests;
+			productReference = 672FB5D2AF3642B434518EBA /* UpNextTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8880D39A5BCA338ADA053BDE /* UpNextWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0EB8E74A7F01406A482B1027 /* Build configuration list for PBXNativeTarget "UpNextWidget" */;
+			buildPhases = (
+				4185645A93431B08385351D2 /* Sources */,
+				2B55DC4150AA33FE1A297A98 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UpNextWidget;
+			packageProductDependencies = (
+			);
+			productName = UpNextWidget;
+			productReference = 83A2B378737A0FB03088FEF0 /* UpNextWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CE5EDB827C540082068BDA99 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0E2C9D7A3B38CC0803C3E50D = {
+						ProvisioningStyle = Automatic;
+					};
+					36CE21AF7035480676BCFD9D = {
+						ProvisioningStyle = Automatic;
+					};
+					8880D39A5BCA338ADA053BDE = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 7525BEF195043BA7B8C21931 /* Build configuration list for PBXProject "UpNext" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = FA9A6589A9D3ABA9CA643EB9;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 046683BC126B730A854DB9C5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0E2C9D7A3B38CC0803C3E50D /* UpNext */,
+				8880D39A5BCA338ADA053BDE /* UpNextWidget */,
+				36CE21AF7035480676BCFD9D /* UpNextTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BA63D6D9364279556596412C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				96067DC1EFFE7DF5FD799F05 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		316076E0F7775EC80E2E36D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE81F4AC4B6BD14CE0636E47 /* AgendaFilteringTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4185645A93431B08385351D2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79FF2981250726E06B8D8AA2 /* AgendaFiltering.swift in Sources */,
+				EB2AF99686BF72EFA32405FE /* AgendaItem.swift in Sources */,
+				9E7263A6BE7EC9F9E715987F /* AgendaService.swift in Sources */,
+				3069FDA357C46BE4ECF12F08 /* AgendaView.swift in Sources */,
+				F1D1DEFD4D7EDB29BA32FB34 /* UpNextWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5DD2E54C7E5C038DED521DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9FA2743386C7BD55C099F86 /* AgendaFiltering.swift in Sources */,
+				C24E69C8B28CB7E27EEF663D /* AgendaItem.swift in Sources */,
+				9D8133D2630075D000268081 /* AgendaService.swift in Sources */,
+				66E2E8219C7B527FC9E34FA5 /* AgendaView.swift in Sources */,
+				3EFD71912012CA794BB2F1C8 /* ContentView.swift in Sources */,
+				72C0BDB5E2CD630390C6FD7E /* UpNextApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A42DA3ABBBEFC0CDFD296BF2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0E2C9D7A3B38CC0803C3E50D /* UpNext */;
+			targetProxy = F12AD1984FF2E054D03106B5 /* PBXContainerItemProxy */;
+		};
+		BDCA7C8B5FC7B4BA6BDDE49E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8880D39A5BCA338ADA053BDE /* UpNextWidget */;
+			targetProxy = D7D145E2C477831C3839B7FB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01F44A41F481176806979E85 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UpNextWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext.widget;
+				PRODUCT_NAME = UpNextWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		06D59E609097F17099D5B255 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Up Next";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Up Next shows your upcoming calendar events.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Up Next shows your upcoming calendar events.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "Up Next estimates travel time to your next event.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Up Next estimates travel time to your next event.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Up Next shows reminders that are due next.";
+				INFOPLIST_KEY_NSRemindersUsageDescription = "Up Next shows reminders that are due next.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext;
+				PRODUCT_MODULE_NAME = UpNext;
+				PRODUCT_NAME = UpNext;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3919862D1E1845900FD8A6F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		55BB2F41E7F060199DED70FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UpNextWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext.widget;
+				PRODUCT_NAME = UpNextWidget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		58254E7CF877C1F9455033BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		67EF0B7A5B75238F852458D7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Up Next";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Up Next shows your upcoming calendar events.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "Up Next shows your upcoming calendar events.";
+				INFOPLIST_KEY_NSLocationUsageDescription = "Up Next estimates travel time to your next event.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Up Next estimates travel time to your next event.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Up Next shows reminders that are due next.";
+				INFOPLIST_KEY_NSRemindersUsageDescription = "Up Next shows reminders that are due next.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext;
+				PRODUCT_MODULE_NAME = UpNext;
+				PRODUCT_NAME = UpNext;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7EB08C2BE98256CFCC210E3B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UpNext.app/UpNext";
+			};
+			name = Debug;
+		};
+		8F1C34E489C6AAADD7D27658 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benbrackenbury.UpNext.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/UpNext.app/UpNext";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0EB8E74A7F01406A482B1027 /* Build configuration list for PBXNativeTarget "UpNextWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				55BB2F41E7F060199DED70FC /* Debug */,
+				01F44A41F481176806979E85 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		10813713E2E716E587ED95F6 /* Build configuration list for PBXNativeTarget "UpNext" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67EF0B7A5B75238F852458D7 /* Debug */,
+				06D59E609097F17099D5B255 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70E9813DADB1460E83EB4902 /* Build configuration list for PBXNativeTarget "UpNextTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7EB08C2BE98256CFCC210E3B /* Debug */,
+				8F1C34E489C6AAADD7D27658 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7525BEF195043BA7B8C21931 /* Build configuration list for PBXProject "UpNext" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				58254E7CF877C1F9455033BE /* Debug */,
+				3919862D1E1845900FD8A6F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CE5EDB827C540082068BDA99 /* Project object */;
+}

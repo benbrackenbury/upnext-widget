@@ -1,0 +1,107 @@
+import SwiftUI
+
+struct ContentView: View {
+    @StateObject private var model = AgendaModel()
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if model.requesting && !model.snapshot.hasAnyAccess {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if model.needsPermission {
+                    PermissionView(requesting: model.requesting) {
+                        Task { await model.requestPermissions() }
+                    }
+                } else {
+                    ScrollView {
+                        AgendaView(snapshot: model.snapshot, family: .app, showsHeader: false)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                    }
+                    .refreshable { await model.refresh() }
+                }
+            }
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            .navigationTitle("Up Next")
+            .navigationBarTitleDisplayMode(.large)
+            .safeAreaInset(edge: .bottom) {
+                if !model.needsPermission {
+                    Text("Add the Up Next widget from the Home Screen.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(.bar)
+                }
+            }
+        }
+        .task { await model.start() }
+    }
+}
+
+private struct PermissionView: View {
+    var requesting: Bool
+    var onAllow: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: "calendar.badge.clock")
+                .font(.system(size: 48))
+                .foregroundStyle(Color.accentColor)
+            Text("Calendar and Reminders")
+                .font(.title2.weight(.semibold))
+            Text("Up Next reads timed events for today and tomorrow, plus reminders that are due, the same mix the iOS 13 widget used.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 24)
+            Button(action: onAllow) {
+                if requesting {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("Allow Access")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.horizontal, 32)
+            .disabled(requesting)
+            Spacer()
+        }
+    }
+}
+
+@MainActor
+final class AgendaModel: ObservableObject {
+    @Published var snapshot = AgendaSnapshot.empty
+    @Published var requesting = true
+
+    var needsPermission: Bool {
+        !snapshot.hasAnyAccess
+    }
+
+    func start() async {
+        await requestPermissions()
+        if snapshot.hasAnyAccess { return }
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        await refresh()
+    }
+
+    func requestPermissions() async {
+        requesting = true
+        _ = await AgendaService.requestAccess()
+        requesting = false
+        await refresh()
+    }
+
+    func refresh() async {
+        #if DEBUG
+        await AgendaService.seedSampleDataIfNeeded()
+        #endif
+        snapshot = await AgendaService.load()
+        AgendaService.reloadWidgets()
+    }
+}
