@@ -84,7 +84,7 @@ struct AgendaView: View {
     }
 
     private var list: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: 12) {
             rows.frame(maxWidth: .infinity, alignment: .leading)
             weatherBadge
         }
@@ -101,15 +101,7 @@ struct AgendaView: View {
     @ViewBuilder
     private var weatherBadge: some View {
         if let weather {
-            HStack(spacing: 3) {
-                Image(systemName: weather.symbolName)
-                Text(weather.temperatureText)
-            }
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.primary)
-            .minimumScaleFactor(0.8)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(weather.accessibilityLabel)
+            WeatherBadge(weather: weather, compact: layout == .small)
         }
     }
 
@@ -143,6 +135,26 @@ struct AgendaView: View {
     /// default look it puts an opaque plate behind every widget, even for `.clear`, materials
     /// and `glassEffect`.
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
+}
+
+/// Icon over the temperature, so it reads as a corner reading instead of a label on the first event.
+private struct WeatherBadge: View {
+    var weather: WeatherSnapshot
+    var compact: Bool
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: compact ? 1 : 2) {
+            Image(systemName: weather.symbolName)
+                .font(.system(size: compact ? 22 : 28, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+            Text(weather.temperatureText)
+                .font(.system(size: compact ? 18 : 22, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+        }
+        .foregroundStyle(.primary)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(weather.accessibilityLabel)
+    }
 }
 
 private struct AgendaRow: View {
