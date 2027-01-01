@@ -193,12 +193,22 @@ enum AgendaService {
         return nil
     }
 
+    /// The last known location is instant, but a widget that has just launched may not have one.
+    private static func currentLocation() async -> CLLocation? {
+        if let location = locationManager.location { return location }
+        do {
+            for try await update in CLLocationUpdate.liveUpdates() {
+                if let location = update.location { return location }
+            }
+        } catch {}
+        return nil
+    }
+
     private static func travelMinutes(to item: AgendaCandidate?, now: Date) async -> Int? {
         guard let coordinate = coordinate(of: item) else { return nil }
         let request = MKDirections.Request()
-        // A fresh fix can take longer than a widget refresh allows, so use the last known one.
-        request.source = locationManager.location.map { MKMapItem(placemark: MKPlacemark(coordinate: $0.coordinate)) }
-            ?? .forCurrentLocation()
+        guard let origin = await currentLocation() else { return nil }
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: origin.coordinate))
         request.destination = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
         request.transportType = .automobile
         request.departureDate = now
