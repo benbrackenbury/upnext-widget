@@ -46,7 +46,7 @@ struct UpNextWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        AgendaView(snapshot: entry.snapshot, date: entry.date, expanded: family == .systemLarge)
+        AgendaView(snapshot: entry.snapshot, expanded: family == .systemLarge)
             .containerBackground(AgendaView.card, for: .widget)
     }
 }

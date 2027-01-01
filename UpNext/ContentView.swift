@@ -15,7 +15,7 @@ struct ContentView: View {
                     }
                 } else {
                     ScrollView {
-                        AgendaView(snapshot: model.snapshot, date: Date(), expanded: true)
+                        AgendaView(snapshot: model.snapshot, expanded: true)
                             .background(AgendaView.card)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             .padding(.horizontal, 8)

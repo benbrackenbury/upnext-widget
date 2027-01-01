@@ -1,12 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-/// The iOS 10-13 Up Next card. Sizes are measured from a 2x screenshot of the
-/// original: 40pt header, 20pt icon column centred 18pt from the left edge,
-/// 17pt semibold titles, 13pt subtitles, 2.5pt calendar bar.
+/// The rows of the iOS 10-13 Up Next widget, without its header. Sizes are measured from
+/// a 2x screenshot of the original: 20pt icon column, 17pt semibold titles, 13pt subtitles,
+/// 2.5pt calendar bar.
 struct AgendaView: View {
     var snapshot: AgendaSnapshot
-    var date: Date
     var expanded: Bool
 
     private var visible: [AgendaItem] {
@@ -15,11 +14,10 @@ struct AgendaView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
             if visible.isEmpty {
                 Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
                     .font(.system(size: 17))
-                    .foregroundStyle(Self.ink.opacity(0.6))
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding()
             } else {
@@ -28,9 +26,8 @@ struct AgendaView: View {
                         AgendaRow(item: item, showsTravel: expanded)
                     }
                 }
-                .padding(.top, 12)
-                .padding(.trailing, 10)
-                .padding(.bottom, expanded ? 12 : 0)
+                .padding(.horizontal, 14)
+                .padding(.vertical, expanded ? 16 : 0)
                 if expanded, let map = snapshot.map {
                     Color.clear
                         .frame(height: 110)
@@ -41,13 +38,12 @@ struct AgendaView: View {
                                 .foregroundStyle(.white, .red)
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .padding([.horizontal, .bottom], 10)
+                        .padding([.horizontal, .bottom], 16)
                         .accessibilityHidden(true)
                 }
-                Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .topLeading : .leading)
     }
 
     @ViewBuilder
@@ -60,30 +56,10 @@ struct AgendaView: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 7) {
-            CalendarIcon(date: date)
-            Text("UP NEXT")
-                .font(.system(size: 13))
-                .foregroundStyle(Self.headerInk)
-            Spacer(minLength: 0)
-        }
-        .padding(.leading, 10)
-        .frame(height: 40)
-    }
-
-    static let ink = Color(light: 0x000A14, dark: 0xFFFFFF)
-    static let headerInk = Color(light: 0x0A2346, dark: 0xD5DCE0)
-
     /// iOS swaps this for glass when the Home Screen is set to Clear or Tinted. With the
     /// default look it puts an opaque plate behind every widget, even for `.clear`, materials
-    /// and `glassEffect`, so this is painted with the original's blurred colours instead.
-    static let card = LinearGradient(
-        colors: [0x97D6EC, 0xA6DCEB, 0xB8DFE8, 0xBDDEE8, 0xB3DFEA, 0xA6E2ED, 0xA2E3EE, 0xADE4ED, 0xB4E3ED]
-            .map { Color(light: $0, dark: 0x24343B) },
-        startPoint: .leading,
-        endPoint: .trailing
-    )
+    /// and `glassEffect`.
+    static let card = Color(uiColor: .secondarySystemGroupedBackground)
 }
 
 private struct AgendaRow: View {
@@ -104,10 +80,9 @@ private struct AgendaRow: View {
                 }
             }
             .lineLimit(1)
-            .foregroundStyle(AgendaView.ink)
+            .foregroundStyle(.primary)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.leading, 7.5)
         .accessibilityElement(children: .combine)
     }
 
@@ -126,39 +101,5 @@ private struct AgendaRow: View {
                 .frame(width: 18, height: 18)
                 .padding(.top, 1)
         }
-    }
-}
-
-private struct CalendarIcon: View {
-    @Environment(\.widgetRenderingMode) private var renderingMode
-    var date: Date
-
-    var body: some View {
-        VStack(spacing: -1.5) {
-            Text(date, format: .dateTime.weekday(.abbreviated))
-                .font(.system(size: 3.5, weight: .medium))
-                .foregroundStyle(.red)
-            Text(date, format: .dateTime.day())
-                .font(.system(size: 13, weight: .light))
-                .foregroundStyle(.black)
-        }
-        .frame(width: 20, height: 20)
-        .background {
-            // On a Clear or Tinted Home Screen everything is drawn in one colour,
-            // so a filled tile would hide the date.
-            let tile = RoundedRectangle(cornerRadius: 4.5, style: .continuous)
-            if renderingMode == .fullColor {
-                tile.fill(.white)
-            } else {
-                tile.strokeBorder(.white, lineWidth: 1)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-private extension Color {
-    init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { UIColor(Color(hex: $0.userInterfaceStyle == .dark ? dark : light)) })
     }
 }
