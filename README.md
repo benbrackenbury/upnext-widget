@@ -1,0 +1,71 @@
+# Up Next
+
+iOS 14 dropped Apple's Up Next widget, the one that listed your next few calendar events. This app brings it back for iPhone and iPad, and adds your timed reminders to the same list.
+
+The rows copy the original's wording, text sizes and spacing, measured from a screenshot of it. I left out the header, title and icon.
+
+## What it shows
+
+The list runs to the end of tomorrow and includes:
+
+- calendar events that haven't finished, including all-day ones
+- reminders with a due time
+
+It skips cancelled events, and reminders that are completed, overdue or have no time.
+
+All-day events come first on their day. If they would fill every row, the last row goes to the next timed item instead.
+
+## Widget sizes
+
+| Size | Rows | Map and driving time |
+| --- | --- | --- |
+| Small, also used in StandBy | 2 | No |
+| Medium | 2 | No |
+| Large | 4 with a map, 6 without | Below the rows |
+| Extra large, iPad | 6 | Beside the rows |
+| Extra large portrait, iOS 27 and later | 8 | Below the rows |
+
+The map and driving time are for the next timed event that has a location. The app itself shows the same list with no row limit.
+
+## Build and run
+
+You need Xcode 27 or later. The app runs on iOS 17 and later.
+
+1. Open `UpNext.xcodeproj`.
+2. To run on a real device, pick your team under Signing & Capabilities for both the `UpNext` and `UpNextWidget` targets.
+3. Run the `UpNext` scheme, and allow Calendar, Reminders and Location.
+4. Add the Up Next widget from the Home Screen.
+
+Location is only used for the driving time. Everything else works without it.
+
+On the simulator, debug builds add a sample event and reminder for tomorrow the first time they run.
+
+## Tests
+
+```sh
+xcodebuild test \
+  -project UpNext.xcodeproj \
+  -scheme UpNext \
+  -destination 'platform=iOS Simulator,name=<simulator name>' \
+  -testLanguage en -testRegion US
+```
+
+`xcrun simctl list devices available` lists the simulator names. Keep the US region, because one test expects times like "8:00 AM" and fails in regions with a 24-hour clock.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `Shared/` | Code for both the app and the widget. It loads events and reminders, picks and sorts them, and draws the rows. |
+| `UpNext/` | The app, which asks for permissions and shows the full list. |
+| `UpNextWidget/` | The widget, its sizes and its refresh timing. |
+| `UpNextTests/` | Unit tests for the filtering, sorting and wording. |
+| `project.yml` | The [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec for the Xcode project. |
+
+Change targets and build settings in `project.yml`, then run `xcodegen generate` and commit the result. Edits made to the project in Xcode are lost the next time someone runs it, including the signing team.
+
+## Known limits
+
+- iOS only draws glass behind a widget when the Home Screen is set to Clear or Tinted. The default look gets a plain white or dark grey background.
+- The widget asks iOS for a refresh when an item starts or ends, at midnight, and at least every 30 minutes. iOS decides when that happens, so a calendar edit can take a while to appear. Opening the app refreshes the widget.
+- Alarms from Clock are missing, because apps can't read them.
