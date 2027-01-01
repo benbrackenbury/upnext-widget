@@ -16,10 +16,12 @@ struct ContentView: View {
                 } else {
                     ScrollView {
                         AgendaView(snapshot: model.snapshot, layout: .tall)
+                            .frame(maxWidth: 440)
                             .background(AgendaView.card)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             .padding(.horizontal, 8)
                             .padding(.top, 12)
+                            .frame(maxWidth: .infinity)
                     }
                     .refreshable { await model.refresh() }
                 }
