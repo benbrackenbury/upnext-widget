@@ -41,8 +41,8 @@ targets:
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Up Next shows your upcoming calendar events.
         INFOPLIST_KEY_NSRemindersUsageDescription: Up Next shows reminders that are due next.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Up Next shows reminders that are due next.
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Up Next estimates travel time to your next event.
-        INFOPLIST_KEY_NSLocationUsageDescription: Up Next estimates travel time to your next event.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Up Next estimates travel time to your next event and can show the weather nearby.
+        INFOPLIST_KEY_NSLocationUsageDescription: Up Next estimates travel time to your next event and can show the weather nearby.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     scheme:
@@ -64,8 +64,8 @@ targets:
         NSCalendarsFullAccessUsageDescription: Up Next shows your upcoming calendar events.
         NSRemindersUsageDescription: Up Next shows reminders that are due next.
         NSRemindersFullAccessUsageDescription: Up Next shows reminders that are due next.
-        NSLocationWhenInUseUsageDescription: Up Next estimates travel time to your next event.
-        NSLocationUsageDescription: Up Next estimates travel time to your next event.
+        NSLocationWhenInUseUsageDescription: Up Next estimates travel time to your next event and can show the weather nearby.
+        NSLocationUsageDescription: Up Next estimates travel time to your next event and can show the weather nearby.
         NSWidgetWantsLocation: true
     settings:
       base:
@@ -78,6 +78,7 @@ targets:
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
       - sdk: EventKit.framework
       - sdk: MapKit.framework
   UpNextTests:

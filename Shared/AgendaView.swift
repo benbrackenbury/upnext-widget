@@ -38,11 +38,15 @@ struct AgendaView: View {
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
     var snapshot: AgendaSnapshot
     var layout: Layout
+    var weather: WeatherSnapshot? = nil
+    /// The widget setting. Small and medium layouts still hide the map.
+    var showsMap: Bool = true
 
     /// Hidden when its event is too far down the list to get a row.
     private var map: UIImage? {
+        guard showsMap, layout.showsMap else { return nil }
         let rows = snapshot.rows(limit: layout.rowLimit(hasMap: true))
-        guard layout.showsMap, rows.contains(where: { $0.id == snapshot.mapItemID }) else { return nil }
+        guard rows.contains(where: { $0.id == snapshot.mapItemID }) else { return nil }
         return snapshot.map
     }
 
@@ -53,22 +57,25 @@ struct AgendaView: View {
 
     var body: some View {
         if snapshot.items.isEmpty {
-            Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
-                .font(.system(size: 17))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(padding)
+            ZStack(alignment: .topTrailing) {
+                Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                weatherBadge
+            }
+            .padding(padding)
         } else if layout == .wide {
             HStack(alignment: .top, spacing: 16) {
-                rows.frame(maxWidth: .infinity, alignment: .leading)
+                list.frame(maxWidth: .infinity, alignment: .leading)
                 mapCard
             }
             .padding(padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                rows
+                list
                 mapCard
             }
             .padding(padding)
@@ -76,11 +83,25 @@ struct AgendaView: View {
         }
     }
 
+    private var list: some View {
+        HStack(alignment: .top, spacing: 12) {
+            rows.frame(maxWidth: .infinity, alignment: .leading)
+            weatherBadge
+        }
+    }
+
     private var rows: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(snapshot.rows(limit: layout.rowLimit(hasMap: map != nil))) { item in
-                AgendaRow(item: item, isSmall: layout == .small, showsTravel: layout.showsMap)
+                AgendaRow(item: item, isSmall: layout == .small, showsTravel: showsMap && layout.showsMap)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var weatherBadge: some View {
+        if let weather {
+            WeatherBadge(weather: weather, compact: layout == .small)
         }
     }
 
@@ -114,6 +135,26 @@ struct AgendaView: View {
     /// default look it puts an opaque plate behind every widget, even for `.clear`, materials
     /// and `glassEffect`.
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
+}
+
+/// Icon then temperature, large enough to glance at without sitting on the first event title.
+private struct WeatherBadge: View {
+    var weather: WeatherSnapshot
+    var compact: Bool
+
+    var body: some View {
+        HStack(alignment: .center, spacing: compact ? 3 : 4) {
+            Image(systemName: weather.symbolName)
+                .font(.system(size: compact ? 20 : 24, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+            Text(weather.temperatureText)
+                .font(.system(size: compact ? 18 : 22, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+        }
+        .foregroundStyle(.primary)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(weather.accessibilityLabel)
+    }
 }
 
 private struct AgendaRow: View {

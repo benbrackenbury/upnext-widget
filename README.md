@@ -43,6 +43,12 @@ All-day events come first on their day. If they would fill every row, the last r
 
 The map and driving time are for the next timed event that has a location. The app itself shows the same list with no row limit.
 
+## Widget settings
+
+Touch and hold the Home Screen, then tap the widget. You can also touch and hold the widget and choose Edit Widget.
+
+From there you can pick calendars, today vs today and tomorrow, reminders, all-day events, the map, and a small weather reading in the top right: the current temperature and a weather icon. Weather uses your location and stays off until you turn it on.
+
 ## Build and run
 
 You need Xcode 27 or later. The app runs on iOS 17 and later.
@@ -52,7 +58,7 @@ You need Xcode 27 or later. The app runs on iOS 17 and later.
 3. Run the `UpNext` scheme, and allow Calendar, Reminders and Location.
 4. Add the Up Next widget from the Home Screen.
 
-Location is only used for the driving time. Everything else works without it.
+Location is used for driving time and, if you turn it on, the weather. Everything else works without it.
 
 On the simulator, debug builds add a sample event and reminder for tomorrow the first time they run.
 
@@ -74,7 +80,7 @@ xcodebuild test \
 | --- | --- |
 | `Shared/` | Code for both the app and the widget. It loads events and reminders, picks and sorts them, and draws the rows. |
 | `UpNext/` | The app, which asks for permissions and shows the full list. |
-| `UpNextWidget/` | The widget, its sizes and its refresh timing. |
+| `UpNextWidget/` | The widget, its sizes, its refresh timing and the Edit Widget settings. |
 | `UpNextTests/` | Unit tests for the filtering, sorting and wording. |
 | `project.yml` | The [XcodeGen](https://github.com/yonaskolb/XcodeGen) spec for the Xcode project. |
 
