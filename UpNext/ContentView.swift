@@ -15,7 +15,7 @@ struct ContentView: View {
                     }
                 } else {
                     ScrollView {
-                        AgendaView(snapshot: model.snapshot, layout: .tall)
+                        AgendaView(snapshot: model.snapshot, layout: .app)
                             .frame(maxWidth: 440)
                             .background(AgendaView.card)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
@@ -56,7 +56,7 @@ private struct PermissionView: View {
                 .foregroundStyle(Color.accentColor)
             Text("Calendar and Reminders")
                 .font(.title2.weight(.semibold))
-            Text("Up Next reads timed events for today and tomorrow, plus reminders with a due time, the same mix the iOS 13 widget used.")
+            Text("Up Next shows your events for today and tomorrow, plus reminders with a due time.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 24)

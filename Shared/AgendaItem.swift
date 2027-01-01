@@ -6,6 +6,7 @@ struct AgendaItem: Identifiable {
     var title: String
     var start: Date
     var end: Date?
+    var isAllDay = false
     var colorHex: UInt32
     var travelMinutes: Int?
 
@@ -16,6 +17,7 @@ struct AgendaItem: Identifiable {
     /// "Tomorrow from 8:00 AM to 9:00 AM", or "Tomorrow at 8:00 AM" with no end time.
     var subtitle: String {
         let day = Self.dayFormatter.string(from: start)
+        if isAllDay { return "\(day), all day" }
         let from = Self.time(start)
         guard let end, end > start else { return "\(day) at \(from)" }
         return "\(day) from \(from) to \(Self.time(end))"
@@ -23,7 +25,7 @@ struct AgendaItem: Identifiable {
 
     /// "Tomorrow, 8:00 AM", for widgets too narrow for the full line.
     var shortSubtitle: String {
-        "\(Self.dayFormatter.string(from: start)), \(Self.time(start))"
+        isAllDay ? subtitle : "\(Self.dayFormatter.string(from: start)), \(Self.time(start))"
     }
 
     /// Newer iOS versions put a narrow space before AM/PM. The original used a full one.
@@ -51,6 +53,17 @@ struct AgendaSnapshot {
     var items: [AgendaItem] = []
     var hasAccess = false
     var map: UIImage?
+    /// The item that `map` shows.
+    var mapItemID: String?
+
+    /// The first rows, keeping the last one for the next timed item when all-day events would fill them all.
+    func rows(limit: Int) -> [AgendaItem] {
+        let first = items.prefix(limit)
+        guard first.allSatisfy(\.isAllDay),
+              let timed = items.dropFirst(limit).first(where: { !$0.isAllDay })
+        else { return Array(first) }
+        return first.dropLast() + [timed]
+    }
 }
 
 extension Color {

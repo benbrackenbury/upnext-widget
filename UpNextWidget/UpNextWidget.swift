@@ -26,7 +26,8 @@ struct UpNextProvider: TimelineProvider {
             // Redraw when an item starts or ends, when "Tomorrow" becomes "Today",
             // and every half hour to pick up calendar edits made elsewhere.
             let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(24 * 60 * 60))
-            let boundaries = entry.snapshot.items.flatMap { [$0.start, $0.end].compactMap { $0 } }
+            // All-day events end a second before midnight, which would use up the midnight refresh.
+            let boundaries = entry.snapshot.items.filter { !$0.isAllDay }.flatMap { [$0.start, $0.end].compactMap { $0 } }
             let next = (boundaries + [midnight, now.addingTimeInterval(30 * 60)])
                 .filter { $0 > now }
                 .min()!
@@ -44,7 +45,7 @@ struct UpNextProvider: TimelineProvider {
         let size = context.displaySize
         switch AgendaView.Layout(context.family) {
         case .small, .medium: return nil
-        case .large, .tall: return CGSize(width: size.width - 32, height: size.height * 0.6)
+        case .large, .tall, .app: return CGSize(width: size.width - 32, height: size.height * 0.6)
         case .wide: return CGSize(width: size.width / 2, height: size.height - 32)
         }
     }
@@ -90,7 +91,7 @@ struct UpNextWidget: Widget {
             UpNextWidgetView(entry: entry)
         }
         .configurationDisplayName("Up Next")
-        .description("Upcoming timed calendar events and reminders for today and tomorrow.")
+        .description("Calendar events and timed reminders for today and tomorrow.")
         .supportedFamilies(Self.families)
         // iPad can also place small widgets on its Lock Screen.
         .disfavoredLocations([.lockScreen], for: Self.families)

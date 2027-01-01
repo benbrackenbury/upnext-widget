@@ -20,9 +20,8 @@ struct AgendaCandidate: Equatable {
     var longitude: Double? = nil
 }
 
-/// iOS 13 Up Next rules: events and reminders with a specific time that have
-/// not passed yet, through the end of tomorrow. All-day and overdue items
-/// belonged to the Calendar and Reminders widgets.
+/// Events that have not finished and timed reminders that are not overdue, through the
+/// end of tomorrow. All-day events come first on their day.
 enum AgendaFiltering {
     static func endOfTomorrow(now: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: now)) ?? now
@@ -30,11 +29,18 @@ enum AgendaFiltering {
 
     static func selectUpcoming(_ items: [AgendaCandidate], now: Date, calendar: Calendar) -> [AgendaCandidate] {
         let limit = endOfTomorrow(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
         return items
             .filter {
-                !$0.isCanceled && !$0.isCompleted && !$0.isAllDay
+                !$0.isCanceled && !$0.isCompleted && !($0.isAllDay && $0.kind == .reminder)
                     && $0.start < limit && ($0.end ?? $0.start) > now
             }
-            .sorted { ($0.start, $0.title) < ($1.start, $1.title) }
+            .map { item in
+                // A holiday that began last week is listed under today.
+                var item = item
+                if item.isAllDay { item.start = max(item.start, today) }
+                return item
+            }
+            .sorted { ($0.start, $0.isAllDay ? 0 : 1, $0.title) < ($1.start, $1.isAllDay ? 0 : 1, $1.title) }
     }
 }

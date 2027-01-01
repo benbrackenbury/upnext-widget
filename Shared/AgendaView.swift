@@ -12,8 +12,10 @@ struct AgendaView: View {
         case large
         /// The landscape extra large size on iPad, with the map beside the rows.
         case wide
-        /// The portrait extra large size, and the app itself.
+        /// The portrait extra large size.
         case tall
+        /// The app itself, which scrolls.
+        case app
 
         func rowLimit(hasMap: Bool) -> Int {
             switch self {
@@ -21,13 +23,14 @@ struct AgendaView: View {
             case .large: hasMap ? 4 : 6
             case .wide: 6
             case .tall: 8
+            case .app: .max
             }
         }
 
         var showsMap: Bool {
             switch self {
             case .small, .medium: false
-            case .large, .wide, .tall: true
+            case .large, .wide, .tall, .app: true
             }
         }
     }
@@ -36,8 +39,11 @@ struct AgendaView: View {
     var snapshot: AgendaSnapshot
     var layout: Layout
 
+    /// Hidden when its event is too far down the list to get a row.
     private var map: UIImage? {
-        layout.showsMap ? snapshot.map : nil
+        let rows = snapshot.rows(limit: layout.rowLimit(hasMap: true))
+        guard layout.showsMap, rows.contains(where: { $0.id == snapshot.mapItemID }) else { return nil }
+        return snapshot.map
     }
 
     /// StandBy removes the background and sets its own inset, so the rows can use the full width.
@@ -72,7 +78,7 @@ struct AgendaView: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForEach(snapshot.items.prefix(layout.rowLimit(hasMap: map != nil))) { item in
+            ForEach(snapshot.rows(limit: layout.rowLimit(hasMap: map != nil))) { item in
                 AgendaRow(item: item, isSmall: layout == .small, showsTravel: layout.showsMap)
             }
         }

@@ -32,7 +32,7 @@ enum AgendaService {
         }
 
         let selected = AgendaFiltering.selectUpcoming(candidates, now: now, calendar: calendar)
-        let destination = selected.first { $0.start > now && $0.latitude != nil }
+        let destination = selected.first { !$0.isAllDay && $0.start > now && $0.latitude != nil }
         // Only layouts with a map show these. WidgetKit keeps the old content on
         // screen until the timeline returns, so neither lookup may hold it up for long.
         async let travelLookup = mapSize != nil ? withTimeout(seconds: 8) { await travelMinutes(to: destination, now: now) } : nil
@@ -46,11 +46,12 @@ enum AgendaService {
                 title: item.title,
                 start: item.start,
                 end: item.end,
+                isAllDay: item.isAllDay,
                 colorHex: item.colorHex,
                 travelMinutes: item.id == destination?.id ? travel : nil
             )
         }
-        return AgendaSnapshot(items: items, hasAccess: true, map: map)
+        return AgendaSnapshot(items: items, hasAccess: true, map: map, mapItemID: destination?.id)
     }
 
     static func reloadWidgets() {

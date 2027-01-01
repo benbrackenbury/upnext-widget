@@ -12,9 +12,37 @@ final class AgendaFilteringTests: XCTestCase {
         calendar.date(from: DateComponents(year: 2019, month: 10, day: 20, hour: 9, minute: 0))!
     }
 
-    func testExcludesAllDayEvents() {
-        let item = event(title: "Holiday", startHour: 0, durationHours: 24, allDay: true)
-        XCTAssertTrue(AgendaFiltering.selectUpcoming([item], now: now, calendar: calendar).isEmpty)
+    func testListsAllDayEventsBeforeTimedOnes() {
+        let meeting = event(title: "Meeting", startHour: 10, durationHours: 1)
+        let holiday = event(title: "Public Holiday", startHour: 0, durationHours: 24, allDay: true)
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([meeting, holiday], now: now, calendar: calendar).map(\.title),
+            ["Public Holiday", "Meeting"]
+        )
+    }
+
+    func testListsOngoingMultiDayEventUnderToday() {
+        var trip = event(title: "Trip", startHour: 0, durationHours: 48, allDay: true)
+        trip.start = calendar.date(byAdding: .day, value: -3, to: trip.start)!
+        let selected = AgendaFiltering.selectUpcoming([trip], now: now, calendar: calendar)
+        XCTAssertEqual(selected.map(\.start), [calendar.startOfDay(for: now)])
+    }
+
+    func testExcludesAllDayEventThatHasFinished() {
+        var holiday = event(title: "Yesterday", startHour: 0, durationHours: 0, allDay: true)
+        holiday.start = calendar.date(byAdding: .day, value: -1, to: holiday.start)!
+        XCTAssertTrue(AgendaFiltering.selectUpcoming([holiday], now: now, calendar: calendar).isEmpty)
+    }
+
+    func testAllDayEventsLeaveARowForTheNextTimedItem() {
+        let item = { (title: String, allDay: Bool) in
+            AgendaItem(id: title, kind: .event, title: title, start: self.now, isAllDay: allDay, colorHex: 0)
+        }
+        let holidays = [item("Holiday", true), item("Birthday", true)]
+        let busy = AgendaSnapshot(items: holidays + [item("Meeting", false)])
+        XCTAssertEqual(busy.rows(limit: 2).map(\.title), ["Holiday", "Meeting"])
+        XCTAssertEqual(busy.rows(limit: 6).map(\.title), ["Holiday", "Birthday", "Meeting"])
+        XCTAssertEqual(AgendaSnapshot(items: holidays).rows(limit: 2).map(\.title), ["Holiday", "Birthday"])
     }
 
     func testIncludesTimedEventLaterToday() {
@@ -137,6 +165,9 @@ final class AgendaFilteringTests: XCTestCase {
         item.end = nil
         XCTAssertEqual(item.subtitle, "Tomorrow at 8:00 AM")
         XCTAssertEqual(item.shortSubtitle, "Tomorrow, 8:00 AM")
+        item.isAllDay = true
+        XCTAssertEqual(item.subtitle, "Tomorrow, all day")
+        XCTAssertEqual(item.shortSubtitle, "Tomorrow, all day")
     }
 
     private func event(title: String, startHour: Int, durationHours: Int, allDay: Bool = false) -> AgendaCandidate {
