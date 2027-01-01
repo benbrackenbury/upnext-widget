@@ -4,6 +4,22 @@ iOS 14 dropped Apple's Up Next widget, the one that listed your next few calenda
 
 The rows copy the original's wording, text sizes and spacing, measured from a screenshot of it. I left out the header, title and icon.
 
+## Screenshots
+
+These use sample events, with the Home Screen set to Clear.
+
+| Small | Medium | Large | Extra large portrait |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/small.jpg" width="200" alt="Small widget with a reminder and an event"> | <img src="docs/screenshots/medium.jpg" width="200" alt="Medium widget with a reminder and an event"> | <img src="docs/screenshots/large.jpg" width="200" alt="Large widget with four rows, driving time and a map"> | <img src="docs/screenshots/extra-large-portrait.jpg" width="200" alt="Extra large portrait widget with seven rows, driving time and a map"> |
+
+Extra large on iPad:
+
+<img src="docs/screenshots/extra-large-ipad.jpg" width="700" alt="Extra large iPad widget with six rows beside a map">
+
+StandBy, on the left next to Apple's Calendar widget:
+
+<img src="docs/screenshots/standby.jpg" width="500" alt="Up Next in StandBy with a reminder and an event">
+
 ## What it shows
 
 The list runs to the end of tomorrow and includes:
