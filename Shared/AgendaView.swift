@@ -1,7 +1,8 @@
 import SwiftUI
+import WidgetKit
 
 /// The iOS 10-13 Up Next card. Sizes are measured from a 2x screenshot of the
-/// original: 40pt header band, 20pt icon column centred 18pt from the left edge,
+/// original: 40pt header, 20pt icon column centred 18pt from the left edge,
 /// 17pt semibold titles, 13pt subtitles, 2.5pt calendar bar.
 struct AgendaView: View {
     var snapshot: AgendaSnapshot
@@ -33,7 +34,7 @@ struct AgendaView: View {
                 if expanded, let map = snapshot.map {
                     Color.clear
                         .frame(height: 110)
-                        .overlay { Image(uiImage: map).resizable().scaledToFill() }
+                        .overlay { mapImage(map).scaledToFill() }
                         .overlay {
                             Image(systemName: "mappin.circle.fill")
                                 .font(.system(size: 26))
@@ -49,6 +50,16 @@ struct AgendaView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    @ViewBuilder
+    private func mapImage(_ map: UIImage) -> some View {
+        let image = Image(uiImage: map).resizable()
+        if #available(iOS 18.0, *) {
+            image.widgetAccentedRenderingMode(.desaturated)
+        } else {
+            image
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 7) {
             CalendarIcon(date: date)
@@ -59,15 +70,14 @@ struct AgendaView: View {
         }
         .padding(.leading, 10)
         .frame(height: 40)
-        .background(Self.headerBand)
     }
 
     static let ink = Color(light: 0x000A14, dark: 0xFFFFFF)
     static let headerInk = Color(light: 0x0A2346, dark: 0xD5DCE0)
-    static let headerBand = Color(uiColor: UIColor { UIColor(white: 1, alpha: $0.userInterfaceStyle == .dark ? 0.12 : 0.35) })
 
-    /// WidgetKit draws materials as opaque on the Home Screen, so the original's
-    /// wallpaper blur is painted with colours sampled from that screenshot.
+    /// iOS swaps this for glass when the Home Screen is set to Clear or Tinted. With the
+    /// default look it puts an opaque plate behind every widget, even for `.clear`, materials
+    /// and `glassEffect`, so this is painted with the original's blurred colours instead.
     static let card = LinearGradient(
         colors: [0x97D6EC, 0xA6DCEB, 0xB8DFE8, 0xBDDEE8, 0xB3DFEA, 0xA6E2ED, 0xA2E3EE, 0xADE4ED, 0xB4E3ED]
             .map { Color(light: $0, dark: 0x24343B) },
@@ -120,6 +130,7 @@ private struct AgendaRow: View {
 }
 
 private struct CalendarIcon: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
     var date: Date
 
     var body: some View {
@@ -132,7 +143,16 @@ private struct CalendarIcon: View {
                 .foregroundStyle(.black)
         }
         .frame(width: 20, height: 20)
-        .background(.white, in: RoundedRectangle(cornerRadius: 4.5, style: .continuous))
+        .background {
+            // On a Clear or Tinted Home Screen everything is drawn in one colour,
+            // so a filled tile would hide the date.
+            let tile = RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+            if renderingMode == .fullColor {
+                tile.fill(.white)
+            } else {
+                tile.strokeBorder(.white, lineWidth: 1)
+            }
+        }
         .accessibilityHidden(true)
     }
 }
