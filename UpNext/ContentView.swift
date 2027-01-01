@@ -103,7 +103,7 @@ final class AgendaModel: ObservableObject {
         #if DEBUG && targetEnvironment(simulator)
         await AgendaService.seedSampleDataIfNeeded()
         #endif
-        snapshot = await AgendaService.load(includeMap: true)
+        snapshot = await AgendaService.load(expanded: true)
         AgendaService.reloadWidgets()
     }
 }

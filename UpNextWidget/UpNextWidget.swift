@@ -36,7 +36,7 @@ struct UpNextProvider: TimelineProvider {
 
     private func entry(in context: Context) async -> UpNextEntry {
         let now = Date()
-        let snapshot = await AgendaService.load(now: now, includeMap: context.family == .systemLarge)
+        let snapshot = await AgendaService.load(now: now, expanded: context.family == .systemLarge)
         return UpNextEntry(date: now, snapshot: snapshot)
     }
 }
