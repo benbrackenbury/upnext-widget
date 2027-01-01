@@ -6,7 +6,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if model.requesting && !model.snapshot.hasAnyAccess {
+                if model.requesting && !model.snapshot.hasAccess {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if model.needsPermission {
@@ -15,11 +15,10 @@ struct ContentView: View {
                     }
                 } else {
                     ScrollView {
-                        AgendaView(snapshot: model.snapshot, family: .app, showsHeader: true)
-                            .padding(16)
-                            .background(Color(uiColor: .systemBackground))
+                        AgendaView(snapshot: model.snapshot, date: Date(), expanded: true)
+                            .background(AgendaView.card)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                            .padding(.horizontal, 16)
+                            .padding(.horizontal, 8)
                             .padding(.top, 12)
                     }
                     .refreshable { await model.refresh() }
@@ -55,7 +54,7 @@ private struct PermissionView: View {
                 .foregroundStyle(Color.accentColor)
             Text("Calendar and Reminders")
                 .font(.title2.weight(.semibold))
-            Text("Up Next reads timed events for today and tomorrow, plus reminders that are due, the same mix the iOS 13 widget used.")
+            Text("Up Next reads timed events for today and tomorrow, plus reminders with a due time, the same mix the iOS 13 widget used.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 24)
@@ -79,32 +78,32 @@ private struct PermissionView: View {
 
 @MainActor
 final class AgendaModel: ObservableObject {
-    @Published var snapshot = AgendaSnapshot.empty
+    @Published var snapshot = AgendaSnapshot()
     @Published var requesting = true
 
     var needsPermission: Bool {
-        !snapshot.hasAnyAccess
+        !snapshot.hasAccess
     }
 
     func start() async {
         await requestPermissions()
-        if snapshot.hasAnyAccess { return }
+        if snapshot.hasAccess { return }
         try? await Task.sleep(nanoseconds: 500_000_000)
         await refresh()
     }
 
     func requestPermissions() async {
         requesting = true
-        _ = await AgendaService.requestAccess()
+        await AgendaService.requestAccess()
         requesting = false
         await refresh()
     }
 
     func refresh() async {
-        #if DEBUG
+        #if DEBUG && targetEnvironment(simulator)
         await AgendaService.seedSampleDataIfNeeded()
         #endif
-        snapshot = await AgendaService.load()
+        snapshot = await AgendaService.load(includeMap: true)
         AgendaService.reloadWidgets()
     }
 }

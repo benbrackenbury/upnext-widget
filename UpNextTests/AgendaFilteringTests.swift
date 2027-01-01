@@ -43,9 +43,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: false,
             isCanceled: false,
             isCompleted: false,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false
+            colorHex: 1
         )
         XCTAssertEqual(AgendaFiltering.selectUpcoming([item], now: now, calendar: calendar).map(\.title), ["Dentist"])
     }
@@ -61,9 +59,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: false,
             isCanceled: false,
             isCompleted: false,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false
+            colorHex: 1
         )
         XCTAssertTrue(AgendaFiltering.selectUpcoming([item], now: now, calendar: calendar).isEmpty)
     }
@@ -79,9 +75,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: false,
             isCanceled: false,
             isCompleted: false,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false
+            colorHex: 1
         )
         let done = AgendaCandidate(
             id: "r2",
@@ -92,9 +86,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: false,
             isCanceled: false,
             isCompleted: true,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false
+            colorHex: 1
         )
         XCTAssertEqual(AgendaFiltering.selectUpcoming([open, done], now: now, calendar: calendar).map(\.title), ["Notes"])
     }
@@ -110,10 +102,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: false,
             isCanceled: false,
             isCompleted: false,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false,
-            listName: "Reminders"
+            colorHex: 1
         )
         XCTAssertEqual(
             AgendaFiltering.selectUpcoming([event, reminder], now: now, calendar: calendar).map(\.title),
@@ -130,12 +119,23 @@ final class AgendaFilteringTests: XCTestCase {
         )
     }
 
-    func testOverdueReminderIsTodayBoundary() {
-        let yesterday = calendar.date(from: DateComponents(year: 2019, month: 10, day: 19, hour: 18))!
-        XCTAssertEqual(AgendaFiltering.day(for: yesterday, now: now, calendar: calendar), .overdue)
-        XCTAssertEqual(AgendaFiltering.day(for: now, now: now, calendar: calendar), .today)
-        let tomorrow = calendar.date(from: DateComponents(year: 2019, month: 10, day: 21, hour: 9))!
-        XCTAssertEqual(AgendaFiltering.day(for: tomorrow, now: now, calendar: calendar), .tomorrow)
+    func testExcludesOverdueAndDateOnlyReminders() {
+        var overdue = event(title: "Overdue", startHour: 8, durationHours: 0)
+        overdue.kind = .reminder
+        overdue.end = nil
+        var dateOnly = event(title: "Date only", startHour: 12, durationHours: 0, allDay: true)
+        dateOnly.kind = .reminder
+        dateOnly.end = nil
+        XCTAssertTrue(AgendaFiltering.selectUpcoming([overdue, dateOnly], now: now, calendar: calendar).isEmpty)
+    }
+
+    func testSubtitleMatchesOriginalWording() throws {
+        let midnight = Calendar.current.startOfDay(for: Date())
+        let eight = try XCTUnwrap(Calendar.current.date(byAdding: DateComponents(day: 1, hour: 8), to: midnight))
+        var item = AgendaItem(id: "1", kind: .event, title: "Off", start: eight, end: eight.addingTimeInterval(3600), colorHex: 0)
+        XCTAssertEqual(item.subtitle, "Tomorrow from 8:00 AM to 9:00 AM")
+        item.end = nil
+        XCTAssertEqual(item.subtitle, "Tomorrow at 8:00 AM")
     }
 
     private func event(title: String, startHour: Int, durationHours: Int, allDay: Bool = false) -> AgendaCandidate {
@@ -149,9 +149,7 @@ final class AgendaFilteringTests: XCTestCase {
             isAllDay: allDay,
             isCanceled: false,
             isCompleted: false,
-            location: nil,
-            colorHex: 1,
-            hasCoordinates: false
+            colorHex: 1
         )
     }
 }

@@ -7,36 +7,33 @@ import WidgetKit
 enum AgendaService {
     static let store = EKEventStore()
 
-    static func requestAccess() async -> (calendar: Bool, reminders: Bool) {
-        let calendar = await requestCalendar()
-        let reminders = await requestReminders()
-        return (calendar, reminders)
+    private static let locationManager = CLLocationManager()
+
+    static func requestAccess() async {
+        _ = await requestCalendar()
+        _ = await requestReminders()
+        locationManager.requestWhenInUseAuthorization()
     }
 
-    static func load(now: Date = Date(), calendar: Calendar = .current) async -> AgendaSnapshot {
+    static func load(now: Date = Date(), calendar: Calendar = .current, includeMap: Bool) async -> AgendaSnapshot {
         let calendarOK = hasCalendarAccess()
         let remindersOK = hasRemindersAccess()
-        guard calendarOK || remindersOK else {
-            return AgendaSnapshot(items: [], calendarAccess: false, remindersAccess: false)
-        }
+        guard calendarOK || remindersOK else { return AgendaSnapshot() }
 
-        let (_, endOfTomorrow) = AgendaFiltering.window(now: now, calendar: calendar)
+        let end = AgendaFiltering.endOfTomorrow(now: now, calendar: calendar)
         var candidates: [AgendaCandidate] = []
 
         if calendarOK {
-            let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 60 * 60), end: endOfTomorrow, calendars: nil)
-            for event in store.events(matching: predicate) {
-                candidates.append(candidate(from: event))
-            }
+            let predicate = store.predicateForEvents(withStart: now, end: end, calendars: nil)
+            candidates += store.events(matching: predicate).map(candidate(from:))
         }
-
         if remindersOK {
-            let reminders = await incompleteReminders(end: endOfTomorrow)
-            candidates.append(contentsOf: reminders.map { candidate(from: $0, calendar: calendar) })
+            candidates += await incompleteReminders(from: now, to: end).compactMap { candidate(from: $0, calendar: calendar) }
         }
 
         let selected = AgendaFiltering.selectUpcoming(candidates, now: now, calendar: calendar)
-        let travel = await travelMinutes(for: selected, now: now)
+        let destination = selected.first { $0.start > now && $0.latitude != nil }
+        let travel = await travelMinutes(to: destination, now: now)
 
         let items = selected.map { item in
             AgendaItem(
@@ -45,19 +42,12 @@ enum AgendaService {
                 title: item.title,
                 start: item.start,
                 end: item.end,
-                location: item.location,
                 colorHex: item.colorHex,
-                travelMinutes: item.id == travel?.id ? travel?.minutes : nil,
-                day: AgendaFiltering.day(for: item.start, now: now, calendar: calendar),
-                isInProgress: item.kind == .event && item.start <= now && (item.end ?? item.start) > now,
-                isAllDay: item.isAllDay,
-                latitude: item.latitude,
-                longitude: item.longitude,
-                listName: item.listName
+                travelMinutes: item.id == destination?.id ? travel : nil
             )
         }
-
-        return AgendaSnapshot(items: items, calendarAccess: calendarOK, remindersAccess: remindersOK)
+        let map = includeMap ? await mapImage(of: destination) : nil
+        return AgendaSnapshot(items: items, hasAccess: true, map: map)
     }
 
     static func reloadWidgets() {
@@ -74,44 +64,37 @@ enum AgendaService {
         return status == .fullAccess || status == .authorized
     }
 
-    #if DEBUG
+    #if DEBUG && targetEnvironment(simulator)
     static func seedSampleDataIfNeeded() async {
         guard hasCalendarAccess() else { return }
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "UpNext.didSeedSamples") == false else { return }
 
         let cal = Calendar.current
-        let now = Date()
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))!
 
-        if let ekCal = store.defaultCalendarForNewEvents {
-            let standup = EKEvent(eventStore: store)
-            standup.title = "Team Standup"
-            standup.startDate = now.addingTimeInterval(45 * 60)
-            standup.endDate = standup.startDate.addingTimeInterval(30 * 60)
-            standup.location = "1 Infinite Loop, Cupertino"
-            standup.structuredLocation = EKStructuredLocation(title: "Apple Park")
-            standup.structuredLocation?.geoLocation = CLLocation(latitude: 37.3349, longitude: -122.0090)
-            standup.calendar = ekCal
-            try? store.save(standup, span: .thisEvent)
+        let samples = EKCalendar(for: .event, eventStore: store)
+        samples.title = "Up Next Samples"
+        samples.cgColor = CGColor(srgbRed: 165 / 255, green: 56 / 255, blue: 1, alpha: 1)
+        samples.source = store.defaultCalendarForNewEvents?.source
+        try? store.saveCalendar(samples, commit: true)
 
-            let dentist = EKEvent(eventStore: store)
-            dentist.title = "Dentist"
-            let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) ?? now
-            dentist.startDate = cal.date(bySettingHour: 10, minute: 0, second: 0, of: tomorrow) ?? tomorrow
-            dentist.endDate = dentist.startDate.addingTimeInterval(60 * 60)
-            dentist.location = "Oak Street Clinic"
-            dentist.calendar = ekCal
-            try? store.save(dentist, span: .thisEvent)
-        }
+        let event = EKEvent(eventStore: store)
+        event.title = "Off"
+        event.startDate = cal.date(bySettingHour: 8, minute: 0, second: 0, of: tomorrow)
+        event.endDate = cal.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow)
+        event.structuredLocation = EKStructuredLocation(title: "Apple Park")
+        event.structuredLocation?.geoLocation = CLLocation(latitude: 37.3349, longitude: -122.0090)
+        event.calendar = samples
+        try? store.save(event, span: .thisEvent)
 
         if hasRemindersAccess(), let list = store.defaultCalendarForNewReminders() {
             let reminder = EKReminder(eventStore: store)
-            reminder.title = "Send meeting notes"
+            reminder.title = "Put the bins out"
             reminder.calendar = list
-            reminder.dueDateComponents = cal.dateComponents(
-                [.year, .month, .day, .hour, .minute],
-                from: now.addingTimeInterval(2 * 60 * 60)
-            )
+            reminder.dueDateComponents = cal.dateComponents([.year, .month, .day], from: tomorrow)
+            reminder.dueDateComponents?.hour = 6
+            reminder.dueDateComponents?.minute = 45
             try? store.save(reminder, commit: true)
         }
 
@@ -137,10 +120,10 @@ enum AgendaService {
         }
     }
 
-    private static func incompleteReminders(end: Date) async -> [EKReminder] {
+    private static func incompleteReminders(from start: Date, to end: Date) async -> [EKReminder] {
         await withCheckedContinuation { continuation in
             let predicate = store.predicateForIncompleteReminders(
-                withDueDateStarting: nil,
+                withDueDateStarting: start,
                 ending: end,
                 calendars: nil
             )
@@ -151,8 +134,10 @@ enum AgendaService {
     }
 
     private static func candidate(from event: EKEvent) -> AgendaCandidate {
-        AgendaCandidate(
-            id: event.eventIdentifier ?? UUID().uuidString,
+        let coordinate = event.structuredLocation?.geoLocation?.coordinate
+        return AgendaCandidate(
+            // Occurrences of a recurring event share an eventIdentifier.
+            id: "\(event.eventIdentifier ?? event.title ?? "")-\(event.startDate.timeIntervalSince1970)",
             kind: .event,
             title: event.title ?? "Event",
             start: event.startDate,
@@ -160,57 +145,50 @@ enum AgendaService {
             isAllDay: event.isAllDay,
             isCanceled: event.status == .canceled,
             isCompleted: false,
-            location: event.structuredLocation?.title ?? event.location,
             colorHex: hex(from: event.calendar.cgColor),
-            hasCoordinates: event.structuredLocation?.geoLocation != nil,
-            latitude: event.structuredLocation?.geoLocation?.coordinate.latitude,
-            longitude: event.structuredLocation?.geoLocation?.coordinate.longitude,
-            listName: event.calendar.title
+            latitude: coordinate?.latitude,
+            longitude: coordinate?.longitude
         )
     }
 
-    private static func candidate(from reminder: EKReminder, calendar: Calendar) -> AgendaCandidate {
-        let comps = reminder.dueDateComponents
-        let start = comps.flatMap { calendar.date(from: $0) } ?? Date.distantPast
-        let timed = comps?.hour != nil
+    private static func candidate(from reminder: EKReminder, calendar: Calendar) -> AgendaCandidate? {
+        guard let due = reminder.dueDateComponents, let start = calendar.date(from: due) else { return nil }
         return AgendaCandidate(
             id: reminder.calendarItemIdentifier,
             kind: .reminder,
             title: reminder.title ?? "Reminder",
             start: start,
             end: nil,
-            isAllDay: !timed,
+            isAllDay: due.hour == nil,
             isCanceled: false,
             isCompleted: reminder.isCompleted,
-            location: reminder.location,
-            colorHex: hex(from: reminder.calendar.cgColor),
-            hasCoordinates: false,
-            listName: reminder.calendar.title
+            colorHex: hex(from: reminder.calendar.cgColor)
         )
     }
 
-    private static func travelMinutes(for items: [AgendaCandidate], now: Date) async -> (id: String, minutes: Int)? {
-        guard let next = items.first(where: { $0.kind == .event && $0.start > now && $0.hasCoordinates }) else {
-            return nil
-        }
-        guard let event = store.event(withIdentifier: next.id),
-              let coord = event.structuredLocation?.geoLocation?.coordinate else {
-            return nil
-        }
+    private static func coordinate(of item: AgendaCandidate?) -> CLLocationCoordinate2D? {
+        guard let latitude = item?.latitude, let longitude = item?.longitude else { return nil }
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
 
+    private static func travelMinutes(to item: AgendaCandidate?, now: Date) async -> Int? {
+        guard let coordinate = coordinate(of: item) else { return nil }
         let request = MKDirections.Request()
         request.source = MKMapItem.forCurrentLocation()
-        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: coord))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
         request.transportType = .automobile
         request.departureDate = now
+        guard let eta = try? await MKDirections(request: request).calculateETA() else { return nil }
+        return Int(eta.expectedTravelTime / 60)
+    }
 
-        let directions = MKDirections(request: request)
-        do {
-            let eta = try await directions.calculateETA()
-            return (next.id, Int(eta.expectedTravelTime / 60))
-        } catch {
-            return nil
-        }
+    /// WidgetKit can't render a live `Map`, so the card shows a snapshot.
+    private static func mapImage(of item: AgendaCandidate?) async -> UIImage? {
+        guard let coordinate = coordinate(of: item) else { return nil }
+        let options = MKMapSnapshotter.Options()
+        options.region = MKCoordinateRegion(center: coordinate, latitudinalMeters: 1200, longitudinalMeters: 1200)
+        options.size = CGSize(width: 340, height: 110)
+        return try? await MKMapSnapshotter(options: options).start().image
     }
 
     private static func hex(from color: CGColor) -> UInt32 {

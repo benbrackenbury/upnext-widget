@@ -13,27 +13,31 @@ struct UpNextProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (UpNextEntry) -> Void) {
         if context.isPreview {
-            completion(UpNextEntry(date: Date(), snapshot: .placeholder))
+            completion(placeholder(in: context))
             return
         }
-        Task {
-            let snapshot = await AgendaService.load()
-            completion(UpNextEntry(date: Date(), snapshot: snapshot))
-        }
+        Task { completion(await entry(in: context)) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<UpNextEntry>) -> Void) {
         Task {
-            let now = Date()
-            let snapshot = await AgendaService.load(now: now)
-            let entry = UpNextEntry(date: now, snapshot: snapshot)
-            let next = snapshot.items
-                .flatMap { [$0.start, $0.end].compactMap { $0 } }
+            let entry = await entry(in: context)
+            let now = entry.date
+            // Redraw when an item starts or ends, when "Tomorrow" becomes "Today",
+            // and every half hour to pick up calendar edits made elsewhere.
+            let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(24 * 60 * 60))
+            let boundaries = entry.snapshot.items.flatMap { [$0.start, $0.end].compactMap { $0 } }
+            let next = (boundaries + [midnight, now.addingTimeInterval(30 * 60)])
                 .filter { $0 > now }
-                .min()
-                ?? now.addingTimeInterval(15 * 60)
+                .min()!
             completion(Timeline(entries: [entry], policy: .after(next)))
         }
+    }
+
+    private func entry(in context: Context) async -> UpNextEntry {
+        let now = Date()
+        let snapshot = await AgendaService.load(now: now, includeMap: context.family == .systemLarge)
+        return UpNextEntry(date: now, snapshot: snapshot)
     }
 }
 
@@ -42,23 +46,8 @@ struct UpNextWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        let layout: AgendaLayout = {
-            switch family {
-            case .systemSmall: return .small
-            case .systemLarge, .systemExtraLarge: return .large
-            default: return .medium
-            }
-        }()
-
-        AgendaView(
-            snapshot: entry.snapshot,
-            family: layout,
-            showsHeader: true
-        )
-        .padding(12)
-        .containerBackground(for: .widget) {
-            Color(uiColor: .systemBackground)
-        }
+        AgendaView(snapshot: entry.snapshot, date: entry.date, expanded: family == .systemLarge)
+            .containerBackground(AgendaView.card, for: .widget)
     }
 }
 
@@ -70,55 +59,21 @@ struct UpNextWidget: Widget {
         }
         .configurationDisplayName("Up Next")
         .description("Upcoming timed calendar events and reminders for today and tomorrow.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
 }
 
 extension AgendaSnapshot {
-    static let placeholder = AgendaSnapshot(
-        items: [
-            AgendaItem(
-                id: "1",
-                kind: .event,
-                title: "Team Standup",
-                start: Date().addingTimeInterval(45 * 60),
-                end: Date().addingTimeInterval(75 * 60),
-                location: "1 Infinite Loop",
-                colorHex: 0x007AFF,
-                travelMinutes: 12,
-                day: .today,
-                isInProgress: false,
-                latitude: 37.3349,
-                longitude: -122.0090
-            ),
-            AgendaItem(
-                id: "2",
-                kind: .reminder,
-                title: "Send meeting notes",
-                start: Date().addingTimeInterval(2 * 60 * 60),
-                end: nil,
-                location: nil,
-                colorHex: 0xFF9500,
-                travelMinutes: nil,
-                day: .today,
-                isInProgress: false,
-                listName: "Reminders"
-            ),
-            AgendaItem(
-                id: "3",
-                kind: .event,
-                title: "Dentist",
-                start: Date().addingTimeInterval(24 * 60 * 60),
-                end: Date().addingTimeInterval(25 * 60 * 60),
-                location: "Oak Street Clinic",
-                colorHex: 0x34C759,
-                travelMinutes: nil,
-                day: .tomorrow,
-                isInProgress: false
-            )
-        ],
-        calendarAccess: true,
-        remindersAccess: true
-    )
+    static var placeholder: AgendaSnapshot {
+        let today = Calendar.current.startOfDay(for: Date())
+        let at = { (hour: Int) in Calendar.current.date(byAdding: DateComponents(day: 1, hour: hour), to: today)! }
+        return AgendaSnapshot(
+            items: [
+                AgendaItem(id: "1", kind: .event, title: "Team Standup", start: at(8), end: at(9), colorHex: 0x9500FF),
+                AgendaItem(id: "2", kind: .reminder, title: "Send meeting notes", start: at(10), colorHex: 0xFF9500)
+            ],
+            hasAccess: true
+        )
+    }
 }
