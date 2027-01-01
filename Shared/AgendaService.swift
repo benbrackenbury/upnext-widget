@@ -15,7 +15,7 @@ enum AgendaService {
         locationManager.requestWhenInUseAuthorization()
     }
 
-    static func load(now: Date = Date(), calendar: Calendar = .current, expanded: Bool) async -> AgendaSnapshot {
+    static func load(now: Date = Date(), calendar: Calendar = .current, mapSize: CGSize?) async -> AgendaSnapshot {
         let calendarOK = hasCalendarAccess()
         let remindersOK = hasRemindersAccess()
         guard calendarOK || remindersOK else { return AgendaSnapshot() }
@@ -33,10 +33,10 @@ enum AgendaService {
 
         let selected = AgendaFiltering.selectUpcoming(candidates, now: now, calendar: calendar)
         let destination = selected.first { $0.start > now && $0.latitude != nil }
-        // Only the expanded card shows these. WidgetKit keeps the old content on
+        // Only layouts with a map show these. WidgetKit keeps the old content on
         // screen until the timeline returns, so neither lookup may hold it up for long.
-        async let travelLookup = expanded ? withTimeout(seconds: 8) { await travelMinutes(to: destination, now: now) } : nil
-        async let mapLookup = expanded ? withTimeout(seconds: 8) { await mapImage(of: destination) } : nil
+        async let travelLookup = mapSize != nil ? withTimeout(seconds: 8) { await travelMinutes(to: destination, now: now) } : nil
+        async let mapLookup = mapSize != nil ? withTimeout(seconds: 8) { await mapImage(of: destination, size: mapSize!) } : nil
         let (travel, map) = await (travelLookup, mapLookup)
 
         let items = selected.map { item in
@@ -217,11 +217,11 @@ enum AgendaService {
     }
 
     /// WidgetKit can't render a live `Map`, so the card shows a snapshot.
-    private static func mapImage(of item: AgendaCandidate?) async -> UIImage? {
+    private static func mapImage(of item: AgendaCandidate?, size: CGSize) async -> UIImage? {
         guard let coordinate = coordinate(of: item) else { return nil }
         let options = MKMapSnapshotter.Options()
         options.region = MKCoordinateRegion(center: coordinate, latitudinalMeters: 1200, longitudinalMeters: 1200)
-        options.size = CGSize(width: 340, height: 110)
+        options.size = size
         return try? await MKMapSnapshotter(options: options).start().image
     }
 

@@ -15,7 +15,7 @@ struct ContentView: View {
                     }
                 } else {
                     ScrollView {
-                        AgendaView(snapshot: model.snapshot, expanded: true)
+                        AgendaView(snapshot: model.snapshot, layout: .tall)
                             .background(AgendaView.card)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                             .padding(.horizontal, 8)
@@ -103,7 +103,7 @@ final class AgendaModel: ObservableObject {
         #if DEBUG && targetEnvironment(simulator)
         await AgendaService.seedSampleDataIfNeeded()
         #endif
-        snapshot = await AgendaService.load(expanded: true)
+        snapshot = await AgendaService.load(mapSize: CGSize(width: 360, height: 140))
         AgendaService.reloadWidgets()
     }
 }

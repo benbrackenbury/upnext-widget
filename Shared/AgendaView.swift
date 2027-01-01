@@ -5,45 +5,93 @@ import WidgetKit
 /// a 2x screenshot of the original: 20pt icon column, 17pt semibold titles, 13pt subtitles,
 /// 2.5pt calendar bar.
 struct AgendaView: View {
-    var snapshot: AgendaSnapshot
-    var expanded: Bool
+    enum Layout {
+        /// Small widget and StandBy.
+        case small
+        case medium
+        case large
+        /// The landscape extra large size on iPad, with the map beside the rows.
+        case wide
+        /// The portrait extra large size, and the app itself.
+        case tall
 
-    private var visible: [AgendaItem] {
-        Array(snapshot.items.prefix(expanded ? 5 : 2))
+        func rowLimit(hasMap: Bool) -> Int {
+            switch self {
+            case .small, .medium: 2
+            case .large: hasMap ? 4 : 6
+            case .wide: 6
+            case .tall: 8
+            }
+        }
+
+        var showsMap: Bool {
+            switch self {
+            case .small, .medium: false
+            case .large, .wide, .tall: true
+            }
+        }
+    }
+
+    @Environment(\.showsWidgetContainerBackground) private var showsBackground
+    var snapshot: AgendaSnapshot
+    var layout: Layout
+
+    private var map: UIImage? {
+        layout.showsMap ? snapshot.map : nil
+    }
+
+    /// StandBy removes the background and sets its own inset, so the rows can use the full width.
+    private var padding: CGFloat {
+        showsBackground ? 16 : 0
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if visible.isEmpty {
-                Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
-                    .font(.system(size: 17))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding()
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(visible) { item in
-                        AgendaRow(item: item, showsTravel: expanded)
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, expanded ? 16 : 0)
-                if expanded, let map = snapshot.map {
-                    Color.clear
-                        .frame(height: 110)
-                        .overlay { mapImage(map).scaledToFill() }
-                        .overlay {
-                            Image(systemName: "mappin.circle.fill")
-                                .font(.system(size: 26))
-                                .foregroundStyle(.white, .red)
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .padding([.horizontal, .bottom], 16)
-                        .accessibilityHidden(true)
-                }
+        if snapshot.items.isEmpty {
+            Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
+                .font(.system(size: 17))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(padding)
+        } else if layout == .wide {
+            HStack(alignment: .top, spacing: 16) {
+                rows.frame(maxWidth: .infinity, alignment: .leading)
+                mapCard
+            }
+            .padding(padding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                rows
+                mapCard
+            }
+            .padding(padding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: layout.showsMap ? .topLeading : .leading)
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(snapshot.items.prefix(layout.rowLimit(hasMap: map != nil))) { item in
+                AgendaRow(item: item, isSmall: layout == .small, showsTravel: layout.showsMap)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: expanded ? .topLeading : .leading)
+    }
+
+    @ViewBuilder
+    private var mapCard: some View {
+        if let map {
+            Color.clear
+                .frame(minHeight: 60, idealHeight: 140, maxHeight: .infinity)
+                .overlay { mapImage(map).scaledToFill() }
+                .overlay {
+                    Image(systemName: "mappin.circle.fill")
+                        .font(.system(size: 26))
+                        .foregroundStyle(.white, .red)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 
     @ViewBuilder
@@ -64,16 +112,19 @@ struct AgendaView: View {
 
 private struct AgendaRow: View {
     var item: AgendaItem
+    var isSmall: Bool
     var showsTravel: Bool
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8.5) {
-            glyph.frame(width: 20)
+        HStack(alignment: .top, spacing: isSmall ? 6 : 8.5) {
+            glyph.frame(width: isSmall ? 14 : 20)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
                     .font(.system(size: 17, weight: .semibold))
-                Text(item.subtitle)
+                    .minimumScaleFactor(isSmall ? 0.85 : 1)
+                Text(isSmall ? item.shortSubtitle : item.subtitle)
                     .font(.system(size: 13))
+                    .minimumScaleFactor(0.8)
                 if showsTravel, let minutes = item.travelMinutes {
                     Text("\(max(minutes, 1)) min travel time")
                         .font(.system(size: 13))
@@ -98,8 +149,8 @@ private struct AgendaRow: View {
         case .reminder:
             Circle()
                 .strokeBorder(item.color, lineWidth: 1.5)
-                .frame(width: 18, height: 18)
-                .padding(.top, 1)
+                .frame(width: isSmall ? 14 : 18, height: isSmall ? 14 : 18)
+                .padding(.top, isSmall ? 3 : 1)
         }
     }
 }

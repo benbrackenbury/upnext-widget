@@ -136,6 +136,7 @@ final class AgendaFilteringTests: XCTestCase {
         XCTAssertEqual(item.subtitle, "Tomorrow from 8:00 AM to 9:00 AM")
         item.end = nil
         XCTAssertEqual(item.subtitle, "Tomorrow at 8:00 AM")
+        XCTAssertEqual(item.shortSubtitle, "Tomorrow, 8:00 AM")
     }
 
     private func event(title: String, startHour: Int, durationHours: Int, allDay: Bool = false) -> AgendaCandidate {

@@ -21,6 +21,11 @@ struct AgendaItem: Identifiable {
         return "\(day) from \(from) to \(Self.time(end))"
     }
 
+    /// "Tomorrow, 8:00 AM", for widgets too narrow for the full line.
+    var shortSubtitle: String {
+        "\(Self.dayFormatter.string(from: start)), \(Self.time(start))"
+    }
+
     /// Newer iOS versions put a narrow space before AM/PM. The original used a full one.
     private static func time(_ date: Date) -> String {
         timeFormatter.string(from: date).replacingOccurrences(of: "\u{202F}", with: " ")

@@ -36,8 +36,32 @@ struct UpNextProvider: TimelineProvider {
 
     private func entry(in context: Context) async -> UpNextEntry {
         let now = Date()
-        let snapshot = await AgendaService.load(now: now, expanded: context.family == .systemLarge)
+        let snapshot = await AgendaService.load(now: now, mapSize: mapSize(in: context))
         return UpNextEntry(date: now, snapshot: snapshot)
+    }
+
+    private func mapSize(in context: Context) -> CGSize? {
+        let size = context.displaySize
+        switch AgendaView.Layout(context.family) {
+        case .small, .medium: return nil
+        case .large, .tall: return CGSize(width: size.width - 32, height: size.height * 0.6)
+        case .wide: return CGSize(width: size.width / 2, height: size.height - 32)
+        }
+    }
+}
+
+extension AgendaView.Layout {
+    init(_ family: WidgetFamily) {
+        if #available(iOS 27.0, *), family == .systemExtraLargePortrait {
+            self = .tall
+            return
+        }
+        switch family {
+        case .systemSmall: self = .small
+        case .systemLarge: self = .large
+        case .systemExtraLarge: self = .wide
+        default: self = .medium
+        }
     }
 }
 
@@ -46,20 +70,30 @@ struct UpNextWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        AgendaView(snapshot: entry.snapshot, expanded: family == .systemLarge)
+        AgendaView(snapshot: entry.snapshot, layout: .init(family))
             .containerBackground(AgendaView.card, for: .widget)
     }
 }
 
 @main
 struct UpNextWidget: Widget {
+    private static var families: [WidgetFamily] {
+        var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
+        if #available(iOS 27.0, *) {
+            families.append(.systemExtraLargePortrait)
+        }
+        return families
+    }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNextWidget", provider: UpNextProvider()) { entry in
             UpNextWidgetView(entry: entry)
         }
         .configurationDisplayName("Up Next")
         .description("Upcoming timed calendar events and reminders for today and tomorrow.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .supportedFamilies(Self.families)
+        // iPad can also place small widgets on its Lock Screen.
+        .disfavoredLocations([.lockScreen], for: Self.families)
         .contentMarginsDisabled()
     }
 }
@@ -71,7 +105,11 @@ extension AgendaSnapshot {
         return AgendaSnapshot(
             items: [
                 AgendaItem(id: "1", kind: .event, title: "Team Standup", start: at(8), end: at(9), colorHex: 0x9500FF),
-                AgendaItem(id: "2", kind: .reminder, title: "Send meeting notes", start: at(10), colorHex: 0xFF9500)
+                AgendaItem(id: "2", kind: .reminder, title: "Send meeting notes", start: at(10), colorHex: 0xFF9500),
+                AgendaItem(id: "3", kind: .event, title: "Lunch with Alex", start: at(12), end: at(13), colorHex: 0x34C759),
+                AgendaItem(id: "4", kind: .event, title: "Design Review", start: at(15), end: at(16), colorHex: 0x9500FF),
+                AgendaItem(id: "5", kind: .reminder, title: "Pick up parcel", start: at(17), colorHex: 0xFF9500),
+                AgendaItem(id: "6", kind: .event, title: "Dinner", start: at(19), end: at(21), colorHex: 0x34C759)
             ],
             hasAccess: true
         )
