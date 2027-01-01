@@ -38,11 +38,15 @@ struct AgendaView: View {
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
     var snapshot: AgendaSnapshot
     var layout: Layout
+    var weather: WeatherSnapshot? = nil
+    /// The widget setting. Small and medium layouts still hide the map.
+    var showsMap: Bool = true
 
     /// Hidden when its event is too far down the list to get a row.
     private var map: UIImage? {
+        guard showsMap, layout.showsMap else { return nil }
         let rows = snapshot.rows(limit: layout.rowLimit(hasMap: true))
-        guard layout.showsMap, rows.contains(where: { $0.id == snapshot.mapItemID }) else { return nil }
+        guard rows.contains(where: { $0.id == snapshot.mapItemID }) else { return nil }
         return snapshot.map
     }
 
@@ -53,22 +57,25 @@ struct AgendaView: View {
 
     var body: some View {
         if snapshot.items.isEmpty {
-            Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
-                .font(.system(size: 17))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(padding)
+            ZStack(alignment: .topTrailing) {
+                Text(snapshot.hasAccess ? "No Upcoming Events" : "Open Up Next to Allow Access")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                weatherBadge
+            }
+            .padding(padding)
         } else if layout == .wide {
             HStack(alignment: .top, spacing: 16) {
-                rows.frame(maxWidth: .infinity, alignment: .leading)
+                list.frame(maxWidth: .infinity, alignment: .leading)
                 mapCard
             }
             .padding(padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                rows
+                list
                 mapCard
             }
             .padding(padding)
@@ -76,11 +83,33 @@ struct AgendaView: View {
         }
     }
 
+    private var list: some View {
+        HStack(alignment: .top, spacing: 8) {
+            rows.frame(maxWidth: .infinity, alignment: .leading)
+            weatherBadge
+        }
+    }
+
     private var rows: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(snapshot.rows(limit: layout.rowLimit(hasMap: map != nil))) { item in
-                AgendaRow(item: item, isSmall: layout == .small, showsTravel: layout.showsMap)
+                AgendaRow(item: item, isSmall: layout == .small, showsTravel: showsMap && layout.showsMap)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var weatherBadge: some View {
+        if let weather {
+            HStack(spacing: 3) {
+                Image(systemName: weather.symbolName)
+                Text(weather.temperatureText)
+            }
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.primary)
+            .minimumScaleFactor(0.8)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(weather.accessibilityLabel)
         }
     }
 

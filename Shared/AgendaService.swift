@@ -15,23 +15,31 @@ enum AgendaService {
         locationManager.requestWhenInUseAuthorization()
     }
 
-    static func load(now: Date = Date(), calendar: Calendar = .current, mapSize: CGSize?) async -> AgendaSnapshot {
+    static func load(
+        now: Date = Date(),
+        calendar: Calendar = .current,
+        mapSize: CGSize?,
+        filter: AgendaFilter = AgendaFilter()
+    ) async -> AgendaSnapshot {
         let calendarOK = hasCalendarAccess()
         let remindersOK = hasRemindersAccess()
         guard calendarOK || remindersOK else { return AgendaSnapshot() }
 
-        let end = AgendaFiltering.endOfTomorrow(now: now, calendar: calendar)
+        let end = AgendaFiltering.endOfRange(now: now, calendar: calendar, dayCount: filter.dayCount)
         var candidates: [AgendaCandidate] = []
 
         if calendarOK {
-            let predicate = store.predicateForEvents(withStart: now, end: end, calendars: nil)
-            candidates += store.events(matching: predicate).map(candidate(from:))
+            let calendars = selectedEventCalendars(filter)
+            if calendars?.isEmpty != true {
+                let predicate = store.predicateForEvents(withStart: now, end: end, calendars: calendars)
+                candidates += store.events(matching: predicate).map(candidate(from:))
+            }
         }
-        if remindersOK {
+        if remindersOK, filter.includeReminders {
             candidates += await incompleteReminders(from: now, to: end).compactMap { candidate(from: $0, calendar: calendar) }
         }
 
-        let selected = AgendaFiltering.selectUpcoming(candidates, now: now, calendar: calendar)
+        let selected = AgendaFiltering.selectUpcoming(candidates, now: now, calendar: calendar, filter: filter)
         let destination = selected.first { !$0.isAllDay && $0.start > now && $0.latitude != nil }
         // Only layouts with a map show these. WidgetKit keeps the old content on
         // screen until the timeline returns, so neither lookup may hold it up for long.
@@ -137,6 +145,12 @@ enum AgendaService {
         }
     }
 
+    /// `nil` asks EventKit for every calendar. An empty array means the chosen calendars are gone.
+    private static func selectedEventCalendars(_ filter: AgendaFilter) -> [EKCalendar]? {
+        guard let ids = filter.calendarIDs else { return nil }
+        return store.calendars(for: .event).filter { ids.contains($0.calendarIdentifier) }
+    }
+
     private static func candidate(from event: EKEvent) -> AgendaCandidate {
         let coordinate = event.structuredLocation?.geoLocation?.coordinate
         return AgendaCandidate(
@@ -151,7 +165,8 @@ enum AgendaService {
             isCompleted: false,
             colorHex: hex(from: event.calendar.cgColor),
             latitude: coordinate?.latitude,
-            longitude: coordinate?.longitude
+            longitude: coordinate?.longitude,
+            calendarID: event.calendar.calendarIdentifier
         )
     }
 
@@ -176,7 +191,7 @@ enum AgendaService {
     }
 
     /// Returns without waiting for `operation` to notice cancellation, which MapKit's calls may not.
-    private static func withTimeout<T: Sendable>(
+    static func withTimeout<T: Sendable>(
         seconds: Double,
         _ operation: @escaping @Sendable () async -> T?
     ) async -> T? {
@@ -195,14 +210,8 @@ enum AgendaService {
     }
 
     /// The last known location is instant, but a widget that has just launched may not have one.
-    private static func currentLocation() async -> CLLocation? {
-        if let location = locationManager.location { return location }
-        do {
-            for try await update in CLLocationUpdate.liveUpdates() {
-                if let location = update.location { return location }
-            }
-        } catch {}
-        return nil
+    static func currentLocation() async -> CLLocation? {
+        await DeviceLocation.current()
     }
 
     private static func travelMinutes(to item: AgendaCandidate?, now: Date) async -> Int? {

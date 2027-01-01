@@ -4,41 +4,49 @@ import WidgetKit
 struct UpNextEntry: TimelineEntry {
     let date: Date
     let snapshot: AgendaSnapshot
+    let weather: WeatherSnapshot?
+    let configuration: UpNextWidgetIntent
 }
 
-struct UpNextProvider: TimelineProvider {
+struct UpNextProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> UpNextEntry {
-        UpNextEntry(date: Date(), snapshot: .placeholder)
+        UpNextEntry(date: Date(), snapshot: .placeholder, weather: nil, configuration: UpNextWidgetIntent())
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (UpNextEntry) -> Void) {
+    func snapshot(for configuration: UpNextWidgetIntent, in context: Context) async -> UpNextEntry {
         if context.isPreview {
-            completion(placeholder(in: context))
-            return
+            return UpNextEntry(
+                date: Date(),
+                snapshot: .placeholder,
+                weather: configuration.showWeather ? .placeholder : nil,
+                configuration: configuration
+            )
         }
-        Task { completion(await entry(in: context)) }
+        return await entry(for: configuration, in: context)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<UpNextEntry>) -> Void) {
-        Task {
-            let entry = await entry(in: context)
-            let now = entry.date
-            // Redraw when an item starts or ends, when "Tomorrow" becomes "Today",
-            // and every half hour to pick up calendar edits made elsewhere.
-            let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(24 * 60 * 60))
-            // All-day events end a second before midnight, which would use up the midnight refresh.
-            let boundaries = entry.snapshot.items.filter { !$0.isAllDay }.flatMap { [$0.start, $0.end].compactMap { $0 } }
-            let next = (boundaries + [midnight, now.addingTimeInterval(30 * 60)])
-                .filter { $0 > now }
-                .min()!
-            completion(Timeline(entries: [entry], policy: .after(next)))
-        }
+    func timeline(for configuration: UpNextWidgetIntent, in context: Context) async -> Timeline<UpNextEntry> {
+        let entry = await entry(for: configuration, in: context)
+        let now = entry.date
+        // Redraw when an item starts or ends, when "Tomorrow" becomes "Today",
+        // and every half hour to pick up calendar edits and a fresh temperature.
+        let midnight = Calendar.current.startOfDay(for: now.addingTimeInterval(24 * 60 * 60))
+        // All-day events end a second before midnight, which would use up the midnight refresh.
+        let boundaries = entry.snapshot.items.filter { !$0.isAllDay }.flatMap { [$0.start, $0.end].compactMap { $0 } }
+        let next = (boundaries + [midnight, now.addingTimeInterval(30 * 60)])
+            .filter { $0 > now }
+            .min()!
+        return Timeline(entries: [entry], policy: .after(next))
     }
 
-    private func entry(in context: Context) async -> UpNextEntry {
+    private func entry(for configuration: UpNextWidgetIntent, in context: Context) async -> UpNextEntry {
         let now = Date()
-        let snapshot = await AgendaService.load(now: now, mapSize: mapSize(in: context))
-        return UpNextEntry(date: now, snapshot: snapshot)
+        let mapSize = configuration.showMap ? mapSize(in: context) : nil
+        async let snapshot = AgendaService.load(now: now, mapSize: mapSize, filter: configuration.agendaFilter)
+        async let weather = configuration.showWeather
+            ? AgendaService.withTimeout(seconds: 8) { await WeatherService.load() }
+            : nil
+        return UpNextEntry(date: now, snapshot: await snapshot, weather: await weather, configuration: configuration)
     }
 
     private func mapSize(in context: Context) -> CGSize? {
@@ -71,8 +79,13 @@ struct UpNextWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        AgendaView(snapshot: entry.snapshot, layout: .init(family))
-            .containerBackground(AgendaView.card, for: .widget)
+        AgendaView(
+            snapshot: entry.snapshot,
+            layout: .init(family),
+            weather: entry.weather,
+            showsMap: entry.configuration.showMap
+        )
+        .containerBackground(AgendaView.card, for: .widget)
     }
 }
 
@@ -87,11 +100,11 @@ struct UpNextWidget: Widget {
     }
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "UpNextWidget", provider: UpNextProvider()) { entry in
+        AppIntentConfiguration(kind: "UpNextWidget", intent: UpNextWidgetIntent.self, provider: UpNextProvider()) { entry in
             UpNextWidgetView(entry: entry)
         }
         .configurationDisplayName("Up Next")
-        .description("Calendar events and timed reminders for today and tomorrow.")
+        .description("Calendar events and timed reminders. Tap the widget while editing the Home Screen to change what it shows.")
         .supportedFamilies(Self.families)
         // iPad can also place small widgets on its Lock Screen.
         .disfavoredLocations([.lockScreen], for: Self.families)

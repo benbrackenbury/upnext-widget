@@ -157,6 +157,63 @@ final class AgendaFilteringTests: XCTestCase {
         XCTAssertTrue(AgendaFiltering.selectUpcoming([overdue, dateOnly], now: now, calendar: calendar).isEmpty)
     }
 
+    func testTodayOnlyDropsTomorrowEvents() {
+        let laterToday = event(title: "Later today", startHour: 16, durationHours: 1)
+        let tomorrow = AgendaCandidate(
+            id: "t",
+            kind: .event,
+            title: "Tomorrow",
+            start: calendar.date(from: DateComponents(year: 2019, month: 10, day: 21, hour: 10))!,
+            end: calendar.date(from: DateComponents(year: 2019, month: 10, day: 21, hour: 11))!,
+            isAllDay: false,
+            isCanceled: false,
+            isCompleted: false,
+            colorHex: 1
+        )
+        var filter = AgendaFilter()
+        filter.dayCount = 1
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([laterToday, tomorrow], now: now, calendar: calendar, filter: filter).map(\.title),
+            ["Later today"]
+        )
+    }
+
+    func testHidesRemindersAndAllDayEventsWhenAsked() {
+        let meeting = event(title: "Meeting", startHour: 10, durationHours: 1)
+        let holiday = event(title: "Holiday", startHour: 0, durationHours: 24, allDay: true)
+        var reminder = event(title: "Notes", startHour: 11, durationHours: 0)
+        reminder.kind = .reminder
+        reminder.end = nil
+        var noReminders = AgendaFilter()
+        noReminders.includeReminders = false
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([meeting, holiday, reminder], now: now, calendar: calendar, filter: noReminders).map(\.title),
+            ["Holiday", "Meeting"]
+        )
+        var noAllDay = AgendaFilter()
+        noAllDay.includeAllDayEvents = false
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([meeting, holiday, reminder], now: now, calendar: calendar, filter: noAllDay).map(\.title),
+            ["Meeting", "Notes"]
+        )
+    }
+
+    func testKeepsOnlyTheChosenCalendarsAndStillShowsReminders() {
+        var work = event(title: "Standup", startHour: 10, durationHours: 1)
+        work.calendarID = "work"
+        var home = event(title: "Dinner", startHour: 18, durationHours: 1)
+        home.calendarID = "home"
+        var reminder = event(title: "Notes", startHour: 11, durationHours: 0)
+        reminder.kind = .reminder
+        reminder.end = nil
+        var filter = AgendaFilter()
+        filter.calendarIDs = ["work"]
+        XCTAssertEqual(
+            AgendaFiltering.selectUpcoming([work, home, reminder], now: now, calendar: calendar, filter: filter).map(\.title),
+            ["Standup", "Notes"]
+        )
+    }
+
     func testSubtitleMatchesOriginalWording() throws {
         let midnight = Calendar.current.startOfDay(for: Date())
         let eight = try XCTUnwrap(Calendar.current.date(byAdding: DateComponents(day: 1, hour: 8), to: midnight))

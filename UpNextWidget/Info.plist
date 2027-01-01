@@ -30,9 +30,9 @@
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
 	<key>NSLocationUsageDescription</key>
-	<string>Up Next estimates travel time to your next event.</string>
+	<string>Up Next estimates travel time to your next event and can show the weather nearby.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Up Next estimates travel time to your next event.</string>
+	<string>Up Next estimates travel time to your next event and can show the weather nearby.</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Up Next shows reminders that are due next.</string>
 	<key>NSRemindersUsageDescription</key>
