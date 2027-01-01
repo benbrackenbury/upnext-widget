@@ -137,15 +137,15 @@ struct AgendaView: View {
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
 }
 
-/// Icon over the temperature, so it reads as a corner reading instead of a label on the first event.
+/// Icon then temperature, large enough to glance at without sitting on the first event title.
 private struct WeatherBadge: View {
     var weather: WeatherSnapshot
     var compact: Bool
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: compact ? 1 : 2) {
+        HStack(alignment: .center, spacing: compact ? 3 : 4) {
             Image(systemName: weather.symbolName)
-                .font(.system(size: compact ? 22 : 28, weight: .medium))
+                .font(.system(size: compact ? 20 : 24, weight: .medium))
                 .symbolRenderingMode(.hierarchical)
             Text(weather.temperatureText)
                 .font(.system(size: compact ? 18 : 22, weight: .semibold, design: .rounded))
